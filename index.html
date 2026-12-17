@@ -9,9 +9,9 @@
 <link rel="icon" href="flower.svg">
 <link rel="preload" href="fonts/junya.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="art/01.webp" as="image">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <script src="calendar.js?v=3" defer></script>
-<script src="app.js?v=11" defer></script>
+<script src="app.js?v=13" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -118,7 +118,7 @@
 <dialog id="inspect" aria-labelledby="itemname">
 <div class="itemhead"><h2 id="itemname"></h2><button id="putback">放回礼盒 ×</button></div>
 <div id="lift"><div id="spin"><div id="face"></div><div id="sides" aria-hidden="true"></div><div id="reverse" aria-hidden="true"></div></div></div>
-<div class="spinbar"><span>拖动旋转 360°</span><button id="halfturn">翻面</button><button id="straight">回正</button></div>
+<div class="spinbar"><span id="gesture">拖动旋转 360°</span><button id="restick" hidden>贴回去</button><button id="halfturn">翻面</button><button id="straight">回正</button></div>
 <div class="itemnav"><button id="older">上一张</button><span aria-live="polite" id="itemnum"></span><button id="newer">下一张</button></div>
 <div class="jump"><button id="tofront">看封面</button><button id="toback">看封底</button></div>
 </dialog>

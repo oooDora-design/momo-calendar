@@ -501,19 +501,19 @@ theme(0);showPage();navState();warm();
 {
  const viewer=$('inspect'),lift=$('lift'),book=$('booklet'),actions=document.querySelector('.reader-actions');
  const sheets=['a1','a2','b1','b2'],titles=['A 套 · 靛紫','A 套 · 浅粉','B 套 · 波点','B 套 · 桃粉'];
- let kind,index,origin;
+ let kind,index,origin,peel;
  function display(){
    const paper=kind==='paper',count=paper?4:2;
    $('itemname').textContent=paper?'四时贴纸':(index?'七月 · 小暑':'十一月 · 立冬');
    $('itemnum').textContent=(paper?titles[index]+'　':'冰箱贴　')+(index+1)+' / '+count;
    const tile=document.createElement('button');
    tile.className=paper?'sheetView':'magView mag'+index;
-   tile.setAttribute('aria-label',paper?'点击切换贴纸':'点击切换冰箱贴');
+   tile.setAttribute('aria-label',paper?'轻点或上拖揭起图案，左右拖动旋转':'点击切换冰箱贴');
    const pic=new Image();pic.alt=paper?titles[index]:$('itemname').textContent;
    pic.src=asset((paper?sheets[index]:'magnets')+'.webp');
-   tile.append(pic);pic.draggable=false;tile.onclick=()=>move(1);
+   tile.append(pic);pic.draggable=false;tile.onclick=e=>{if(!paper||!peel)return move(1);peel.tap(e)};
    const focused=lift.contains(document.activeElement);
-   face.replaceChildren(tile);build();if(focused)tile.focus({preventScroll:true});
+   face.replaceChildren(tile);build();if(paper)peel=stickerBoard(tile,pic,index,reverse,move);if(focused)tile.focus({preventScroll:true});
  }
  function move(d){
    if(kind==='book'){reset();turn(d);return}
@@ -542,7 +542,7 @@ theme(0);showPage();navState();warm();
  }
  viewer.onclose=()=>{
    if(kind==='book'){document.querySelector('.read-tools').before(book);document.querySelector('.tip').before(actions)}
-   face.replaceChildren();
+   peel?.destroy();peel=null;face.replaceChildren();
  };
  viewer.onclick=e=>{if(e.target===viewer)put()};
  viewer.onkeydown=e=>{
@@ -559,8 +559,10 @@ theme(0);showPage();navState();warm();
    rotor.style.transition=smooth&&!reduce.matches?'transform .42s cubic-bezier(.2,.7,.3,1)':'none';
    rotor.style.transform='perspective(1600px) rotateX('+pitch+'deg) rotateY('+yaw+'deg)';
  }
- function reset(){yaw=360*Math.round(yaw/360);pitch=0;draw(true)}
+ function reset(){peel?.clear();yaw=360*Math.round(yaw/360);pitch=0;draw(true)}
  function build(){
+   peel?.destroy();peel=null;drag=null;suppress=false;
+   $("gesture").textContent=kind==="paper"?"轻点或上拖揭起 · 左右拖动旋转":"拖动旋转 360°";
    yaw=pitch=0;draw();reverse.replaceChildren();sides.replaceChildren();
    const mag=kind==='mag',sheet=kind==='paper',depth=mag?9:sheet?2:12;
    rotor.style.setProperty('--depth',depth+'px');
@@ -570,8 +572,7 @@ theme(0);showPage();navState();warm();
      const plate=make('div','metal',reverse);
      make('i','disc',plate);if(index)make('i','disc second',plate);
    }else if(sheet){
-     const stamp=make('span','stamp',reverse);
-     stamp.textContent='嬷嬷神序历';
+     reverse.classList.remove('blank');
    }else{
      const backImage=new Image();backImage.src=asset('back.webp');backImage.alt='';reverse.append(backImage);
      reverse.append(book.querySelector('.rings').cloneNode(true));
@@ -582,13 +583,14 @@ theme(0);showPage();navState();warm();
    $('older').textContent=sheet?'上一张':'上一枚';
    $('newer').textContent=sheet?'下一张':'下一枚';
  }
- $('halfturn').onclick=()=>{yaw=180*(Math.round(yaw/180)+1);pitch=0;draw(true)};
+ $('halfturn').onclick=()=>{peel?.clear();yaw=180*(Math.round(yaw/180)+1);pitch=0;draw(true)};
  $('straight').onclick=reset;
  actions.addEventListener('click',()=>{if(viewer.open)reset()},true);
  lift.addEventListener('dragstart',e=>e.preventDefault());
  lift.addEventListener('pointerdown',e=>{
    if(!e.isPrimary||e.button!==0||flip||e.target.closest('.corner'))return;
    suppress=false;
+   if(peel)peel.start(e,Math.abs(yaw%360)<12||Math.abs(yaw%360)>348);
    drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,span:Math.max(190,lift.offsetWidth),moved:false};
  });
  lift.addEventListener('pointermove',e=>{
@@ -596,11 +598,12 @@ theme(0);showPage();navState();warm();
    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
    if(!drag.moved&&Math.hypot(dx,dy)<5)return;
    if(!drag.moved){drag.moved=true;lift.setPointerCapture(e.pointerId);lift.classList.add('rotating')}
+   if(peel&&peel.pull(dx,dy))return;
    yaw=drag.yaw+dx*290/drag.span;pitch=clamp(drag.pitch-dy*115/drag.span,-65,65);draw();
  });
  function release(e){
    if(!drag||drag.id!==e.pointerId||(e.type==='lostpointercapture'&&e.target!==lift))return;
-   suppress=drag.moved;drag=null;lift.classList.remove('rotating');
+   suppress=drag.moved;peel?.end();drag=null;lift.classList.remove('rotating');
    if(suppress){
      const target=180*Math.round(yaw/180);
      if(Math.abs(yaw-target)<10)yaw=target;
@@ -612,4 +615,137 @@ theme(0);showPage();navState();warm();
  lift.addEventListener('click',e=>{
    if(suppress&&e.detail){e.preventDefault();e.stopImmediatePropagation();suppress=false}
  },true);
+}
+
+// Die lines are measured in the printed sheet's 400 x 520 reference coordinates.
+function stickerBoard(tile,pic,variant,reverse,move){
+ const cuts=[],W=330,H=441,scale=2.45;
+ function cut(x,y,w,h,path){
+   const p=new Path2D(path||'');if(!path)p.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);
+   cuts.push({x,y,w,h,p});
+ }
+ function round(x,y,w,h,r=10){
+   cut(x,y,w,h,'M'+(x+r)+' '+y+' h'+(w-2*r)+'q'+r+' 0 '+r+' '+r+'v'+(h-2*r)+'q0 '+r+' -'+r+' '+r+'h-'+(w-2*r)+'q-'+r+' 0 -'+r+' -'+r+'v-'+(h-2*r)+'q0 -'+r+' '+r+' -'+r+'Z')
+ }
+ if(variant<2){
+   cut(51,155,172,199,'M102 352 Q78 342 94 309 L86 273 94 237 Q65 243 64 212 Q46 205 57 187 Q47 160 72 160 L88 189 101 194 Q89 148 139 158 Q186 146 177 193 L192 184 Q195 152 214 161 L221 195 211 214 Q205 241 170 235 L190 269 188 304 Q213 352 166 353Z');
+   cut(241,101,113,139,'M242 236 L245 156 Q235 139 254 123 L256 104 268 102 272 124 Q294 93 318 122 L323 102 334 102 337 123 350 139 346 155 353 233 Q296 242 242 236Z');
+   cut(57,361,186,101,'M58 417 Q67 397 95 401 L90 378 100 361 126 375 162 371 196 360 210 389 202 400 Q254 393 231 429 Q239 459 199 456 L85 461 Q57 463 58 417Z');
+   cut(257,251,101,64,'M260 301 Q247 257 279 252 L306 256 Q321 246 337 261 L358 262 343 314 317 314 316 303 Q293 327 281 302Z');
+   for(let i=0;i<4;i++)round(45+i*45,96-i,45,49,13);
+   for(let i=0;i<3;i++){cut(215,250+i*45,31,40);cut(46+(i===1?9:0),243+[0,38,99][i],31,31)}
+   for(let i=0;i<2;i++){round(305,328+i*53,53,54);round(255,322+i*67,44,63)}
+ }else{
+   cut(176,332,184,134,'M177 387 Q180 336 226 350 Q260 315 297 349 Q346 337 360 396 L345 425 351 463 296 465 288 435 282 464 247 465 240 434 232 466 189 467 189 424Z');
+   cut(50,257,88,139,'M79 260 Q131 248 121 296 L135 334 126 346 Q150 392 107 394 Q75 392 76 365 L52 327 68 301Z');
+   cut(220,146,138,105,'M221 189 L237 179 232 162 256 161 274 146 313 149 Q356 138 358 178 L337 190 339 214 320 227 328 249 248 250 242 229 227 213Z');
+   cut(145,242,105,97,'M147 269 Q171 240 200 243 Q245 244 249 280 L244 326 206 339 151 331Z');
+   cut(223,91,121,58,'M223 117 L242 113 231 93 283 102 327 91 317 109 343 120 333 148 281 137 226 149Z');
+   round(93,109,119,83,22);round(267,255,76,74,25);
+   for(let i=0;i<2;i++)round(42,111+71*i,42,61,18);
+   for(let i=0;i<3;i++)cut(94+i*44,196,38,37);
+   cut(52,405,132,66,'M51 467 L55 418 74 407 115 427 166 405 185 443 182 470 164 468 157 453 122 461 86 454 61 471Z');
+ }
+ const plane=()=>{const el=document.createElement('canvas');el.width=Math.round(W*scale);el.height=Math.round(H*scale);return el};
+ const front=plane(),backing=plane(),base=plane(),liner=plane(),ctx=front.getContext('2d'),logo=new Image();
+ tile.append(front);reverse.append(backing);
+ let ready=false,gone=false,active=null,progress=0,dx=0,dy=0,raf=0,mode='',hit,anchor,scaleX,scaleY;
+ const btn=$('restick'),hint=$('gesture');
+ function map(c){c.setTransform(scale,0,0,scale,0,0);c.translate(W/2,H/2);c.rotate(.024);c.translate(-198.5,-254)}
+ function prepare(){
+   if(gone||!pic.naturalWidth)return;
+   const b=base.getContext('2d');map(b);b.drawImage(pic,0,0,400,520);
+   const g=liner.getContext('2d');map(g);
+   const fall=variant<2,r=g.createRadialGradient(198,273,8,198,273,202);
+   r.addColorStop(0,fall?'#ded5ec':'#ff90df');r.addColorStop(1,fall?'#4f498e':'#ffe1eb');
+   g.fillStyle=[r,'#ffe1ed','#fcfbed',r][variant];g.fillRect(0,0,400,520);
+   if(variant===2)for(let y=96;y<500;y+=10)for(let x=27+(y%20?0:14);x<380;x+=29){
+     g.fillStyle=y%20?'#e9a1ad':'#dfc8be';g.beginPath();g.arc(x,y,1.75,0,Math.PI*2);g.fill()
+   }
+   g.drawImage(pic,0,0,pic.naturalWidth,pic.naturalHeight*89/520,0,0,400,89);
+   const k=backing.getContext('2d');k.drawImage(liner,0,0);
+   if(logo.naturalWidth)k.drawImage(logo,0,0,555,360,80*scale,193*scale,170*scale,110*scale);
+   ready=true;paint();tile.classList.add('ready')
+ }
+ logo.onload=prepare;logo.src=asset('year.webp');pic.onload=prepare;if(pic.complete)prepare();
+ function paint(){
+   ctx.resetTransform();ctx.clearRect(0,0,front.width,front.height);ctx.drawImage(base,0,0);
+   if(!active||!progress)return;
+   const {x,y,w,h,p}=active,t=progress;
+   map(ctx);
+   const surface=el=>{ctx.save();ctx.translate(198.5,254);ctx.rotate(-.024);ctx.translate(-W/2,-H/2);ctx.drawImage(el,0,0,W,H);ctx.restore()};
+   ctx.save();ctx.clip(p);surface(liner);ctx.fillStyle='rgba(255,251,236,.63)';ctx.fill(p);
+   ctx.lineWidth=2;ctx.strokeStyle='#5a31563b';ctx.stroke(p);ctx.restore();
+   const q=Math.min(t/.8,1),fold=y+h*(1-q),bend=Math.sin(Math.PI*t),lifted=Math.max(0,(t-.55)/.45);
+   function pose(){
+     ctx.translate(dx*lifted,dy*lifted);
+     ctx.translate(x+w/2,y+h/2);ctx.rotate(-.083*t);ctx.scale(1+.055*t,1+.055*t);ctx.translate(-x-w/2,-y-h/2)
+   }
+   function piece(){
+     ctx.save();pose();
+     ctx.shadowColor='rgba(55,22,63,.45)';ctx.shadowOffsetY=(2+9*t)*scale;ctx.shadowOffsetX=3*t*scale;ctx.shadowBlur=(3+6*t)*scale;
+     ctx.fillStyle='#fffdfa';ctx.fill(p);ctx.shadowColor='transparent';
+     ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#fffaf1';ctx.stroke(p);
+     ctx.clip(p);surface(base);
+     let grad=ctx.createLinearGradient(0,fold-15,0,fold+26);
+     grad.addColorStop(0,'#ffffff00');grad.addColorStop(.36,'rgba(65,29,66,'+.32*bend+')');grad.addColorStop(.6,'rgba(255,255,255,'+.56*bend+')');grad.addColorStop(1,'#ffffff00');ctx.fillStyle=grad;ctx.fill(p);ctx.restore()
+   }
+   if(t>=.8)piece();
+   else{
+     const unfold=clamp((q-.55)/.45,0,1);ctx.save();ctx.beginPath();ctx.rect(-100,-100,650,fold+100);ctx.clip();piece();ctx.restore();
+     if(unfold>0){ctx.save();ctx.globalAlpha=unfold;piece();ctx.restore()}ctx.save();ctx.globalAlpha=1-unfold;pose();ctx.translate(0,fold);ctx.transform(1,0,.16,-1,0,0);ctx.translate(0,-fold);
+     ctx.beginPath();ctx.rect(-80,fold,650,600);ctx.clip();
+     ctx.shadowColor='#41133c77';ctx.shadowBlur=12;ctx.shadowOffsetY=-7;
+     const grad=ctx.createLinearGradient(0,fold,0,fold+Math.max(16,h*q));
+     grad.addColorStop(0,'#bc9c98');grad.addColorStop(.12,'#fffef2');grad.addColorStop(.4,'#fbeedc');grad.addColorStop(1,'#fffdf2');
+     ctx.fillStyle=grad;ctx.fill(p);ctx.restore()
+   }
+ }
+ function clear(){cancelAnimationFrame(raf);active=null;progress=0;btn.hidden=true;hint.textContent='轻点或上拖揭起 · 左右拖动旋转';if(ready)paint()}
+ function animate(to){
+   cancelAnimationFrame(raf);const from=progress,start=performance.now();
+   function frame(now){
+     const f=reduce.matches?1:clamp((now-start)/(480*Math.abs(to-from)+90),0,1);
+     progress=from+(to-from)*f*f*(3-2*f);paint();
+     if(f<1)raf=requestAnimationFrame(frame);else if(!to)clear();else{btn.hidden=false;hint.textContent='拖动图案移动 · 点击贴回'}
+   }raf=requestAnimationFrame(frame)
+ }
+ btn.onclick=()=>animate(0);
+ function point(e){
+   const r=tile.getBoundingClientRect();scaleX=W/r.width;scaleY=H/r.height;
+   const x=(e.clientX-r.left)*scaleX-W/2,y=(e.clientY-r.top)*scaleY-H/2;
+   return [198.5+x+y*.024,254+y-x*.024]
+ }
+ function locate(e){
+   if(!ready)return;
+   const [x,y]=point(e);ctx.save();ctx.resetTransform();const c=cuts.find(c=>ctx.isPointInPath(c.p,x,y));ctx.restore();return c
+ }
+ function select(c){
+   cancelAnimationFrame(raf);active=c;progress=0;dx=c.x>205?-14:13;dy=c.y<118?17:-18
+ }
+ return {
+   start(e,flat){
+     mode='';hit=flat?locate(e):null;
+     if(flat&&active&&progress===1){
+       const [x,y]=point(e),a=active;
+       if(x>a.x+dx-6&&x<a.x+dx+a.w+6&&y>a.y+dy-6&&y<a.y+dy+a.h+6){mode='carry';anchor=[dx,dy]}
+     }
+   },
+   pull(x,y){
+     if(!mode){mode=hit&&y<0&&Math.abs(y)>Math.abs(x)?'peel':'rotate';if(mode==='peel')select(hit)}
+     if(mode==='rotate')return false;
+     if(mode==='peel')progress=clamp(-y*scaleY/Math.max(45,active.h*.72),0,.77);
+     if(mode==='carry'){
+       const a=active;dx=clamp(anchor[0]+x*scaleX,37-a.x,357-a.x-a.w);dy=clamp(anchor[1]+y*scaleY,43-a.y,464-a.y-a.h)
+     }
+     paint();return true
+   },
+   end(){if(mode==='peel')animate(progress>.16?1:0);mode=''},
+   tap(e){
+     if(active){animate(0);return}
+     const c=e.detail?locate(e):cuts[0];if(c){select(c);animate(1)}else move(1)
+   },
+   destroy(){gone=true;cancelAnimationFrame(raf);btn.hidden=true;pic.onload=null;logo.onload=null},
+   clear
+ }
 }

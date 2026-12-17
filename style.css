@@ -393,3 +393,13 @@ html{scrollbar-gutter:stable}
 #inspect .itemnav,#inspect .reader-actions{margin-top:1.65vh}
 #inspect .jump{margin-top:.4vh}
 @media(max-height:590px){#inspect{--bookw:min(36vh,56vw)}.spinbar{margin-top:12px}.magView{max-width:54vh}}
+#inspect[data-kind=paper] #reverse{background:none;overflow:hidden}
+.sheetView canvas,#reverse canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#inspect[data-kind=paper] .spinbar{flex-wrap:wrap;gap:7px 12px}
+#inspect[data-kind=paper] #gesture{font-size:clamp(12px,1.55vh,15px)}
+#inspect #restick{background:#542951;color:white;border:0}
+#inspect #restick[hidden]{display:none}
+.sheetView.ready img{visibility:hidden}
+#lift .sheetView.ready{cursor:pointer}
+#lift.rotating .sheetView.ready{cursor:grabbing!important}
+@media(max-width:580px){#inspect[data-kind=paper] #gesture{width:100%;text-align:center}}
