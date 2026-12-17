@@ -375,7 +375,7 @@ html{scrollbar-gutter:stable}
 .mag1{width:min(64svh,83vw);aspect-ratio:916/670}
 .mag0 img{width:310.396%;left:-17.65%;top:0}
 .mag1 img{width:205.35%;left:-94.65%;top:-16.12%}
-#inspect[data-kind=mag] #reverse{transform:translateZ(calc(-1 * var(--depth)))}
+#inspect[data-kind=mag] #reverse .metal{transform:scaleX(-1)}
 .metal,.rim{background:linear-gradient(125deg,#805025,#edb669 36%,#fff4c2 53%,#a86628 85%);mask-image:var(--cut);-webkit-mask-image:var(--cut);mask-repeat:no-repeat;-webkit-mask-repeat:no-repeat;mask-size:310.396% 100%;mask-position:8.39% 0}
 #inspect[data-variant="1"] :is(.metal,.rim){mask-size:205.35% 124.776%;mask-position:89.84% 65.06%}
 .rim{background:linear-gradient(#f4d888,#955523 36%,#ffe199 70%,#b7752f)}
