@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf7ee">
+<title>嬷嬷神序历 · 2027 剪纸艺术台历</title>
+<meta name="description" content="沿着十二个月的节令，翻阅嬷嬷神的四季剪纸台历，查看每一天的农历与节日。">
+<link rel="icon" href="flower.svg">
+<link rel="preload" href="fonts/junya.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="art/01.webp" as="image">
+<link rel="stylesheet" href="style.css?v=6">
+<script src="calendar.js?v=2" defer></script>
+<script src="app.js?v=6" defer></script>
+</head>
+<body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+ <defs><filter id="crisp"><feComponentTransfer><feFuncA type="linear" slope="2.0" intercept="-.48"/></feComponentTransfer></filter></defs>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1Zm0 0v14"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+ <symbol id="exit" viewBox="0 0 24 24"><path d="M8 3v6H2m20 0h-6V3m0 18v-6h6M2 15h6v6"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+ <symbol id="zoom-icon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6m-14-11h6m-3-3v6"/></symbol>
+ <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+</svg>
+<header>
+ <div class="head-wrap">
+ <a class="wordmark" href="#home" aria-label="嬷嬷神序历首页"><img src="flower.svg" alt="">嬷嬷神序历</a>
+ <nav aria-label="网站导航" id="navigation">
+  <a href="#home" aria-current="location">首页</a>
+  <a href="#reader">翻阅台历</a>
+  <a href="#gallery">十二月令</a>
+  <a href="#story">剪纸故事</a>
+ </nav>
+ <div class="top-actions">
+  <button id="fullscreen" title="全屏欣赏" aria-label="全屏欣赏"><svg><use href="#expand"/></svg><span>全屏欣赏</span></button>
+  <button id="hamburger" aria-label="展开导航" aria-expanded="false" aria-controls="navigation"><svg><use href="#menu"/></svg></button>
+ </div></div>
+</header>
+<main>
+ <section id="home" aria-label="四时剪纸封面">
+  <div class="stage">
+   <div class="sky"></div>
+   <div class="lead">
+    <div class="intro"><span class="red-disc"></span><h1>嬷嬷神序历</h1>
+    <div class="year"><span>2027</span><i></i>剪纸艺术台历</div></div>
+    <div class="caption" aria-live="polite" aria-atomic="true">
+     <div class="meta"><span class="count"><b id="counter">01</b><span>12</span></span><h2 id="edition">一月 · 元旦</h2></div>
+     <p id="line">双手托起日月，迎接新年的第一缕光。</p>
+    </div>
+    <button class="enter" id="enter"><svg><use href="#book"/></svg>翻开台历</button>
+   </div>
+   <div class="cutout" id="cutout" aria-hidden="true"></div>
+   <div class="wheel" id="wheel"><nav aria-label="滑动或点击选择月份" id="dial"></nav></div>
+   <a class="scroll" href="#reader" aria-label="向下翻阅台历"><i></i></a>
+  </div>
+ </section>
+ <section id="reader" class="reader" aria-labelledby="read-title">
+   <div class="section-title"><img src="flower.svg" alt=""><h2 id="read-title">翻阅台历</h2></div>
+   <div class="spread">
+    <div class="year-type" aria-hidden="true"><span>20</span><span>27</span></div>
+    <div id="booklet" class="booklet">
+     <div class="rings" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+     <div id="poster" class="poster" role="group" aria-label="台历"></div>
+     <button id="prevCorner" class="corner prev" aria-label="向前翻一页"></button>
+     <button id="nextCorner" class="corner next" aria-label="向后翻一页"></button>
+    </div>
+    <div class="read-tools"><button class="zoom" id="zoom"><svg><use href="#zoom-icon"/></svg>放大查看</button></div>
+   </div>
+   <div class="reader-actions"><button id="previous">上一页</button><span id="position" aria-live="polite"></span><button id="next">下一页</button></div>
+   <p class="tip">拖动页角翻页，点击日期查看农历与节令</p>
+ </section>
+ <section id="gallery" aria-labelledby="gallery-title">
+  <div class="section-title"><img src="flower.svg" alt=""><h2 id="gallery-title">十二月令</h2></div>
+  <div class="rail" id="rail" aria-label="十二张月历，点选翻阅"></div>
+  <div class="rail-nav"><button id="railPrev">上一组</button><div class="meter"><div id="progress"></div></div><button id="railNext">下一组</button></div>
+ </section>
+ <section id="story" aria-labelledby="story-title">
+  <div class="story-inner">
+   <div class="section-title"><img src="flower.svg" alt=""><h2 id="story-title">剪纸故事</h2></div>
+   <div class="story-grid">
+    <div class="story-images" aria-hidden="true">
+     <div><img src="art/04.webp" loading="lazy" alt=""></div>
+     <div><img src="art/03.webp" loading="lazy" alt=""></div>
+     <div><img src="art/12.webp" loading="lazy" alt=""></div>
+    </div>
+    <div class="story-copy">
+     <h3>一张纸里的四季</h3>
+     <p>《嬷嬷神序历》从满族剪纸中选取嬷嬷神的形象，把水族剪纸里的花叶纹样带进她的四季。</p>
+     <p>新年，她托起日月。到了端午，她登上龙舟。中秋的圆月下，两位嬷嬷神之间，藏着两对遥遥相望的玉兔。</p>
+     <p>翻过十二张纸，也就走完了二〇二七年。</p>
+    </div>
+   </div>
+  </div>
+ </section>
+</main>
+<footer><a class="wordmark" href="#home"><img src="flower.svg" alt="">嬷嬷神序历</a><span>2027 · 剪纸艺术台历</span><a href="#home">回到首页</a></footer>
+<dialog id="closeup" aria-label="放大台历"><div class="lightbar"><button id="smaller">缩小</button><span id="zoom-label"></span><button id="larger">放大</button><button class="dismiss" aria-label="关闭放大视图"><svg><use href="#close"/></svg></button></div><div id="pan"><div id="largePage"></div></div></dialog>
+<dialog id="day" aria-labelledby="event"><button class="dismiss" aria-label="关闭日期详情"><svg><use href="#close"/></svg></button>
+ <div class="date-art"><img alt="" id="date-figure"></div>
+ <div class="date-info"><div id="daystamp"></div><h2 id="event"></h2><div id="moon"></div><p id="detail"></p>
+ <div class="day-actions"><button id="dayPrev">前一天</button><button id="dayNext">后一天</button></div></div>
+</dialog>
+</body>
+</html>
