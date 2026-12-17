@@ -360,7 +360,7 @@ $('zoom').onclick=()=>{
 };
 $('larger').onclick=()=>zoom(zoomLevel+.5);$('smaller').onclick=()=>zoom(zoomLevel-.5);
 $('closeup').onclose=()=>$('largePage').replaceChildren();
-document.querySelectorAll('dialog').forEach(dialog=>{
+document.querySelectorAll('dialog:not(#giftbox)').forEach(dialog=>{
  dialog.querySelector('.dismiss').onclick=()=>dialog.close();
  dialog.onclick=e=>{
   if(e.target!==dialog)return;
@@ -455,3 +455,34 @@ full.onclick=async()=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){document.body.classList.remove('focus');fullChange()}});
 theme(0);showPage();navState();warm();
 
+
+// The first half opens the hinged lid. The second half closes it.
+{
+ const modal=$('giftbox'),film=$('giftfilm'),toggle=$('again');
+ let opened=false,busy=false;
+ function settle(value){
+   film.pause();opened=value;busy=false;toggle.disabled=false;
+   toggle.textContent=value?'合上礼盒':'打开礼盒';
+ }
+ function animate(){
+   if(busy)return;
+   busy=true;toggle.disabled=true;toggle.textContent=opened?'合上中…':'打开中…';
+   if(film.readyState<1){film.load();return}
+   film.currentTime=opened?film.duration/2:0;
+   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+     film.currentTime=opened?0:film.duration/2;settle(!opened);return;
+   }
+   film.play().catch(()=>{if(modal.open)settle(opened)});
+ }
+ film.onloadedmetadata=()=>{if(modal.open&&busy){busy=false;animate()}};
+ film.ontimeupdate=()=>{if(busy&&!opened&&film.currentTime>=film.duration/2-.32)settle(true)};
+ film.onended=()=>settle(false);
+ film.onerror=()=>{settle(false);toggle.textContent='重新加载'};
+ $('unwrap').onclick=()=>{modal.showModal();settle(false);animate()};
+ toggle.onclick=film.onclick=animate;
+ $('giftclose').onclick=()=>modal.close();
+ modal.onclose=()=>settle(false);
+ modal.onclick=e=>{if(e.target===modal)modal.close()};
+ modal.onkeydown=e=>e.stopPropagation();
+ $('giftread').onclick=()=>{modal.close();goRead()};
+}

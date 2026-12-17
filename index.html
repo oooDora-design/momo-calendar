@@ -9,9 +9,9 @@
 <link rel="icon" href="flower.svg">
 <link rel="preload" href="fonts/junya.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="art/01.webp" as="image">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=8">
 <script src="calendar.js?v=3" defer></script>
-<script src="app.js?v=6" defer></script>
+<script src="app.js?v=8" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -48,7 +48,7 @@
      <div class="meta"><span class="count"><b id="counter">01</b><span>12</span></span><h2 id="edition">一月 · 元旦</h2></div>
      <p id="line">双手托起日月，迎接新年的第一缕光。</p>
     </div>
-    <button class="enter" id="enter"><svg><use href="#book"/></svg>翻开台历</button>
+    <div class="gift-actions"><button class="enter" id="enter"><svg><use href="#book"/></svg>翻开台历</button><button id="unwrap" aria-haspopup="dialog" aria-controls="giftbox">打开礼盒</button></div>
    </div>
    <div class="cutout" id="cutout" aria-hidden="true"></div>
    <div class="wheel" id="wheel"><nav aria-label="滑动或点击选择月份" id="dial"></nav></div>
@@ -100,6 +100,12 @@
  <div class="date-art"><img alt="" id="date-figure"></div>
  <div class="date-info"><div id="daystamp"></div><h2 id="event"></h2><div id="moon"></div><p id="detail"></p>
  <div class="day-actions"><button id="dayPrev">前一天</button><button id="dayNext">后一天</button></div></div>
+</dialog>
+<dialog id="giftbox" aria-labelledby="giftname">
+ <button id="giftclose" aria-label="关闭礼盒展示">×</button>
+ <video muted playsinline preload="none" id="giftfilm" aria-label="桃霞礼盒开合动画" src="peach.mp4"></video>
+ <div class="giftbar"><div><h2 id="giftname">桃霞礼盒</h2><p>剪纸台历 · 两套贴纸 · 七月与十一月冰箱贴</p></div>
+ <div class="gift-actions"><button id="again">合上礼盒</button><button id="giftread">翻阅台历</button></div></div>
 </dialog>
 </body>
 </html>
