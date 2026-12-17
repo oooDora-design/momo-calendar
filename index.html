@@ -9,9 +9,9 @@
 <link rel="icon" href="flower.svg">
 <link rel="preload" href="fonts/junya.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="art/01.webp" as="image">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 <script src="calendar.js?v=3" defer></script>
-<script src="app.js?v=8" defer></script>
+<script src="app.js?v=9" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -103,9 +103,15 @@
 </dialog>
 <dialog id="giftbox" aria-labelledby="giftname">
  <button id="giftclose" aria-label="关闭礼盒展示">×</button>
- <video muted playsinline preload="none" id="giftfilm" aria-label="桃霞礼盒开合动画" src="peach.mp4"></video>
+ <button type="button" id="giftstage" aria-label="开合桃霞礼盒" aria-expanded="false">
+  <span class="case">
+   <span class="tray"><img src="tray.webp" fetchpriority="low" decoding="async" alt="紫色内托，左侧为台历，右上两套贴纸，右下为立冬与小暑异形冰箱贴"><img class="printed" src="cover.webp" alt=""></span>
+   <span class="pull"></span><span class="shade"></span>
+   <span class="lid"><span class="outside"><img src="lid.webp" fetchpriority="low" decoding="async" alt="嬷嬷神序历 2027 桃霞礼盒"></span><span class="inside"></span><span class="edge"></span></span>
+  </span>
+ </button>
  <div class="giftbar"><div><h2 id="giftname">桃霞礼盒</h2><p>剪纸台历 · 两套贴纸 · 七月与十一月冰箱贴</p></div>
- <div class="gift-actions"><button id="again">合上礼盒</button><button id="giftread">翻阅台历</button></div></div>
+ <div class="gift-actions"><button id="again">打开礼盒</button><button id="giftread">翻阅台历</button></div></div>
 </dialog>
 </body>
 </html>

@@ -181,7 +181,7 @@ const warmed=new Map();
 function warm(){
  for(const n of [month,month-1,month+1]){
   if(n<0||n>11)continue;
-  for(const src of [pageUrl(n),artUrl(n)])if(!warmed.has(src)){const image=new Image();image.src=src;warmed.set(src,image)}
+  for(const src of [pageUrl(n),artUrl(n)])if(!warmed.has(src)){const image=new Image();image.fetchPriority="low";image.decoding="async";image.src=src;warmed.set(src,image)}
  }
 }
 function beginFlip(dir,target=(onCover?-1:month)+dir){
@@ -456,32 +456,38 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySele
 theme(0);showPage();navState();warm();
 
 
-// The first half opens the hinged lid. The second half closes it.
+
+// Decode the printed surfaces once. The lid stays mounted when reversing.
 {
- const modal=$('giftbox'),film=$('giftfilm'),toggle=$('again');
- let opened=false,busy=false;
- function settle(value){
-   film.pause();opened=value;busy=false;toggle.disabled=false;
-   toggle.textContent=value?'合上礼盒':'打开礼盒';
+ const modal=$('giftbox'),stage=$('giftstage'),toggle=$('again');
+ const pictures=Array.from(stage.querySelectorAll('img'));
+ let serial=0;
+ function show(open){
+   stage.classList.toggle('unboxed',open);
+   stage.setAttribute('aria-expanded',String(open));
+   toggle.textContent=open?'合上礼盒':'打开礼盒';
  }
- function animate(){
-   if(busy)return;
-   busy=true;toggle.disabled=true;toggle.textContent=opened?'合上中…':'打开中…';
-   if(film.readyState<1){film.load();return}
-   film.currentTime=opened?film.duration/2:0;
-   if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-     film.currentTime=opened?0:film.duration/2;settle(!opened);return;
-   }
-   film.play().catch(()=>{if(modal.open)settle(opened)});
+ function turn(){
+   if(stage.getAttribute('aria-busy')==='true')return;
+   if(stage.classList.contains('unboxed')){show(false);return}
+   const ticket=++serial;
+   stage.setAttribute('aria-busy','true');
+   toggle.textContent='准备中…';
+   Promise.all(pictures.map(img=>{
+     img.fetchPriority='high';
+     if(img.complete&&!img.naturalWidth)img.src=img.getAttribute('src');
+     return img.decode();
+   })).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     if(ticket!==serial||!modal.open)return;
+     stage.removeAttribute('aria-busy');show(true);
+   }))).catch(()=>{
+     if(ticket===serial){stage.removeAttribute('aria-busy');toggle.textContent='重新加载'}
+   });
  }
- film.onloadedmetadata=()=>{if(modal.open&&busy){busy=false;animate()}};
- film.ontimeupdate=()=>{if(busy&&!opened&&film.currentTime>=film.duration/2-.32)settle(true)};
- film.onended=()=>settle(false);
- film.onerror=()=>{settle(false);toggle.textContent='重新加载'};
- $('unwrap').onclick=()=>{modal.showModal();settle(false);animate()};
- toggle.onclick=film.onclick=animate;
+ $('unwrap').onclick=()=>{modal.showModal();show(false);turn()};
+ toggle.onclick=stage.onclick=turn;
  $('giftclose').onclick=()=>modal.close();
- modal.onclose=()=>settle(false);
+ modal.onclose=()=>{serial++;stage.removeAttribute('aria-busy');show(false)};
  modal.onclick=e=>{if(e.target===modal)modal.close()};
  modal.onkeydown=e=>e.stopPropagation();
  $('giftread').onclick=()=>{modal.close();goRead()};
