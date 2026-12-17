@@ -9,9 +9,9 @@
 <link rel="icon" href="flower.svg">
 <link rel="preload" href="fonts/junya.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="art/01.webp" as="image">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <script src="calendar.js?v=3" defer></script>
-<script src="app.js?v=9" defer></script>
+<script src="app.js?v=10" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -103,15 +103,23 @@
 </dialog>
 <dialog id="giftbox" aria-labelledby="giftname">
  <button id="giftclose" aria-label="关闭礼盒展示">×</button>
- <button type="button" id="giftstage" aria-label="开合桃霞礼盒" aria-expanded="false">
+ <div role="group" id="giftstage" aria-label="开合桃霞礼盒" aria-expanded="false">
   <span class="case">
    <span class="tray"><img src="tray.webp" fetchpriority="low" decoding="async" alt="紫色内托，左侧为台历，右上两套贴纸，右下为立冬与小暑异形冰箱贴"><img class="printed" src="cover.webp" alt=""></span>
-   <span class="pull"></span><span class="shade"></span>
+   <span class="picks" hidden>
+<button aria-label="拿起台历"></button><button aria-label="拿起贴纸 A 套"></button><button aria-label="拿起贴纸 B 套"></button><button aria-label="拿起十一月冰箱贴"></button><button aria-label="拿起七月冰箱贴"></button></span>
+<span class="pull"></span><span class="shade"></span>
    <span class="lid"><span class="outside"><img src="lid.webp" fetchpriority="low" decoding="async" alt="嬷嬷神序历 2027 桃霞礼盒"></span><span class="inside"></span><span class="edge"></span></span>
   </span>
- </button>
- <div class="giftbar"><div><h2 id="giftname">桃霞礼盒</h2><p>剪纸台历 · 两套贴纸 · 七月与十一月冰箱贴</p></div>
+ </div>
+ <div class="giftbar"><div><h2 id="giftname">桃霞礼盒</h2><p>点击台历、贴纸或冰箱贴，拿起来看看</p></div>
  <div class="gift-actions"><button id="again">打开礼盒</button><button id="giftread">翻阅台历</button></div></div>
+</dialog>
+<dialog id="inspect" aria-labelledby="itemname">
+<div class="itemhead"><h2 id="itemname"></h2><button id="putback">放回礼盒 ×</button></div>
+<div id="lift"></div>
+<div class="itemnav"><button id="older">上一张</button><span aria-live="polite" id="itemnum"></span><button id="newer">下一张</button></div>
+<div class="jump"><button id="tofront">看封面</button><button id="toback">看封底</button></div>
 </dialog>
 </body>
 </html>

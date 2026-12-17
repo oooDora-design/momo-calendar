@@ -1,10 +1,11 @@
 'use strict';
+const asset=path=>path;
 const $=id=>document.getElementById(id);
 const mobile=matchMedia('(max-width:760px)'), reduce=matchMedia('(prefers-reduced-motion:reduce)');
 const smooth=()=>reduce.matches?'instant':'smooth';
 const percent=n=>(n*100)+'%';
 const clamp=(v,l,h)=>Math.min(Math.max(v,l),h);
-let onCover=true, month=0, selected=1, flip=null, zoomLevel=1;
+let back=false,onCover=true, month=0, selected=1, flip=null, zoomLevel=1;
 function make(tag,cls,parent){
  const o=document.createElement(tag);o.className=cls;if(parent)parent.append(o);return o;
 }
@@ -126,8 +127,8 @@ function theme(m){
  $('line').textContent=lines[m];coverArt(m);setDial(m);
 }
 function choose(m){
- if(flip||(!onCover&&m===month))return;
- onCover=false;
+ if(flip||(!onCover&&!back&&m===month))return;
+ back=false;onCover=false;
  month=m;theme(m);showPage();warm();
 }
 function goRead(){closeMenu();$('reader').scrollIntoView({behavior:smooth(),block:'start'})}
@@ -142,9 +143,10 @@ function rect(el,box){
 }
 function page(m,interactive=true){
  const p=make('div','page');const img=make('img','',p);
+ if(m===12){img.src=asset('back.webp');img.alt='桃霞团花封底';return p}
  if(m===-1){
   img.alt=interactive?'嬷嬷神序历 · 2027 桃霞封面与全年索引':'';
-  img.src='cover.webp';
+  img.src=asset('cover.webp');
   if(interactive){
    const overlay=make('div','hotzone',p);
    months.forEach((name,i)=>{
@@ -171,11 +173,11 @@ function page(m,interactive=true){
  return p;
 }
 function showPage(){
- $('poster').replaceChildren(page(onCover?-1:month));
- document.querySelector('.tip').textContent=onCover?'拖动右下角翻开台历，或点击月份直接翻阅':'拖动页角翻页，点击日期查看农历与节令';
- $('position').textContent=onCover?'封面 · 全年':months[month]+' · '+themes[month];
+ $('poster').replaceChildren(page(onCover?-1:back?12:month));
+ document.querySelector('.tip').textContent=back?'向前翻页，回看四季':onCover?'拖动右下角翻开台历，或点击月份直接翻阅':'拖动页角翻页，点击日期查看农历与节令';
+ $('position').textContent=back?'封底 · 团花':onCover?'封面 · 全年':months[month]+' · '+themes[month];
  $('previous').disabled=$('prevCorner').disabled=onCover;
- $('next').disabled=$('nextCorner').disabled=month===11;
+ $('next').disabled=$('nextCorner').disabled=back;
 }
 const warmed=new Map();
 function warm(){
@@ -184,8 +186,8 @@ function warm(){
   for(const src of [pageUrl(n),artUrl(n)])if(!warmed.has(src)){const image=new Image();image.fetchPriority="low";image.decoding="async";image.src=src;warmed.set(src,image)}
  }
 }
-function beginFlip(dir,target=(onCover?-1:month)+dir){
- if(flip||target< -1||target>11)return false;
+function beginFlip(dir,target=(onCover?-1:back?12:month)+dir){
+ if(flip||target< -1||target>12)return false;
  const book=$('booklet'),p=$('poster'),{width:w,height:h}=book.getBoundingClientRect();
  const print=p.querySelector('img'),curl=make('canvas','curl',book);
  curl.setAttribute('aria-hidden','true');
@@ -288,7 +290,7 @@ function finishFlip(commit){
   if(q<1)requestAnimationFrame(step);
   else{
    f.curl.remove();$('booklet').classList.remove('turning');flip=null;
-   if(commit){onCover=f.target===-1;month=Math.max(0,f.target);theme(month);warm()}
+   if(commit){onCover=f.target===-1;back=f.target===12;month=clamp(f.target,0,11);theme(month);warm()}
    showPage();
    if(commit&&!reduce.matches)$("booklet").animate([{transform:"translateY(0)"},{transform:"translateY(1.5px)",offset:.25},{transform:"translateY(0)"}],{duration:240,easing:"ease-out"});
   }
@@ -354,13 +356,13 @@ function zoom(n){
 }
 $('zoom').onclick=()=>{
  if(flip)return;
- $('largePage').replaceChildren(page(onCover?-1:month));$('closeup').showModal();
+ $('largePage').replaceChildren(page(onCover?-1:back?12:month));$('closeup').showModal();
  zoom(1);$('pan').scrollTop=0;$('pan').scrollLeft=0;
  if(mobile.matches&&!onCover){zoom(1.5);$('pan').scrollTop=$('pan').scrollHeight}
 };
 $('larger').onclick=()=>zoom(zoomLevel+.5);$('smaller').onclick=()=>zoom(zoomLevel-.5);
 $('closeup').onclose=()=>$('largePage').replaceChildren();
-document.querySelectorAll('dialog:not(#giftbox)').forEach(dialog=>{
+document.querySelectorAll('#day,#closeup').forEach(dialog=>{
  dialog.querySelector('.dismiss').onclick=()=>dialog.close();
  dialog.onclick=e=>{
   if(e.target!==dialog)return;
@@ -460,10 +462,10 @@ theme(0);showPage();navState();warm();
 // Decode the printed surfaces once. The lid stays mounted when reversing.
 {
  const modal=$('giftbox'),stage=$('giftstage'),toggle=$('again');
- const pictures=Array.from(stage.querySelectorAll('img'));
+ const picks=stage.querySelector('.picks');const pictures=Array.from(stage.querySelectorAll('img'));
  let serial=0;
  function show(open){
-   stage.classList.toggle('unboxed',open);
+   picks.hidden=!open;stage.classList.toggle('unboxed',open);
    stage.setAttribute('aria-expanded',String(open));
    toggle.textContent=open?'合上礼盒':'打开礼盒';
  }
@@ -485,10 +487,76 @@ theme(0);showPage();navState();warm();
    });
  }
  $('unwrap').onclick=()=>{modal.showModal();show(false);turn()};
- toggle.onclick=stage.onclick=turn;
+ toggle.onclick=turn;
+ stage.onclick=e=>{if(!e.target.closest('.picks')&&!stage.classList.contains('unboxed'))turn()};
+
  $('giftclose').onclick=()=>modal.close();
  modal.onclose=()=>{serial++;stage.removeAttribute('aria-busy');show(false)};
  modal.onclick=e=>{if(e.target===modal)modal.close()};
  modal.onkeydown=e=>e.stopPropagation();
- $('giftread').onclick=()=>{modal.close();goRead()};
+ $('giftread').onclick=()=>pickup(0);
+ picks.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>pickup(i));
+}
+
+{
+ const viewer=$('inspect'),lift=$('lift'),book=$('booklet'),actions=document.querySelector('.reader-actions');
+ const sheets=['a1','a2','b1','b2'],titles=['A 套 · 靛紫','A 套 · 浅粉','B 套 · 波点','B 套 · 桃粉'];
+ let kind,index,origin;
+ function display(){
+   const paper=kind==='paper',count=paper?4:2;
+   $('itemname').textContent=paper?'四时贴纸':(index?'七月 · 小暑':'十一月 · 立冬');
+   $('itemnum').textContent=(paper?titles[index]+'　':'冰箱贴　')+(index+1)+' / '+count;
+   const tile=document.createElement('button');
+   tile.className=paper?'sheetView':'magView mag'+index;
+   tile.setAttribute('aria-label',paper?'点击切换贴纸':'点击切换冰箱贴');
+   const pic=new Image();pic.alt=paper?titles[index]:$('itemname').textContent;
+   pic.src=asset((paper?sheets[index]:'magnets')+'.webp');
+   tile.append(pic);tile.onclick=()=>move(1);
+   const focused=lift.contains(document.activeElement);
+   lift.replaceChildren(tile);if(focused)tile.focus({preventScroll:true});
+ }
+ function move(d){
+   if(kind==='book'){turn(d);return}
+   const n=kind==='paper'?4:2;index=(index+d+n)%n;display();
+ }
+ function fly(reverse=false){
+   if(reduce.matches)return;
+   const a=origin.getBoundingClientRect(),b=lift.getBoundingClientRect();
+   const pos='translate('+(a.x+a.width/2-b.x-b.width/2)+'px,'+(a.y+a.height/2-b.y-b.height/2)+'px) scale('+Math.min(a.width/b.width,a.height/b.height)+')';
+   return lift.animate([{transform:pos,opacity:.35},{transform:'none',opacity:1}],{duration:reverse?220:380,direction:reverse?'reverse':'normal',easing:'cubic-bezier(.2,.7,.25,1)'});
+ }
+ window.pickup=function(i){
+   if(viewer.open||flip)return;
+   origin=document.querySelectorAll('.picks button')[i];if(!origin.offsetWidth)origin=$('giftread');
+   kind=i===0?'book':i<=2?'paper':'mag';index=i===2?2:i===4?1:0;
+   viewer.dataset.kind=kind;
+   if(!i){
+     $('itemname').textContent='嬷嬷神序历';
+     back=false;onCover=true;showPage();
+     lift.replaceChildren(book);lift.after(actions);
+   }else display();
+   viewer.showModal();fly();
+ };
+ function put(){
+   const a=fly(true);if(a)a.onfinish=()=>viewer.close();else viewer.close();
+ }
+ viewer.onclose=()=>{
+   if(kind==='book'){document.querySelector('.read-tools').before(book);document.querySelector('.tip').before(actions)}
+   lift.replaceChildren();
+ };
+ viewer.onclick=e=>{if(e.target===viewer)put()};
+ viewer.onkeydown=e=>{
+   e.stopPropagation();
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+ };
+ $('putback').onclick=put;
+ $('older').onclick=()=>move(-1);$('newer').onclick=()=>move(1);
+ $('tofront').onclick=()=>{if(!onCover&&beginFlip(-1,-1))finishFlip(true)};
+ $('toback').onclick=()=>{if(!back&&beginFlip(1,12))finishFlip(true)};
+ let x=0;
+ lift.addEventListener('touchstart',e=>x=e.touches[0].clientX,{passive:true});
+ lift.addEventListener('touchend',e=>{
+   const dx=e.changedTouches[0].clientX-x;
+   if(Math.abs(dx)>50&&!e.target.closest('.corner')){if(e.cancelable)e.preventDefault();move(dx<0?1:-1)}
+ },{passive:false});
 }

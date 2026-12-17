@@ -322,3 +322,35 @@ html{scrollbar-gutter:stable}
 .inside{transform:rotateY(180deg);background:linear-gradient(#ac798c,#e7aeb7 36%,#ffcfc9);border:1cqw solid #eea5ac;box-shadow:inset 0 0 0 2px #ffd5a4}
 .edge{left:0;top:99.9%;width:100%;height:6%;transform-origin:top;transform:rotateX(-90deg);background:repeating-linear-gradient(90deg,#ac99d3 0 2.8%,#ffe49c 2.8% 5.6%)}
 @media(prefers-reduced-motion:reduce){#giftstage *{transition:none!important}}
+#giftstage.unboxed{cursor:default}
+#giftstage .picks[hidden]{display:none}
+#giftstage .picks{inset:0;transform:translateZ(2px)}
+.picks button{position:absolute;pointer-events:auto;border-radius:8px;transition:box-shadow .18s,background .18s}
+.picks button:hover,.picks button:focus-visible{background:#ffffff14;box-shadow:0 0 0 2px #fff,0 4px 20px #3e155d60}
+.picks button:nth-child(1){inset:4% 57.6% 4% 3%}
+.picks button:nth-child(2){inset:4% 30% 43% 44%}
+.picks button:nth-child(3){inset:4% 3% 43% 71%}
+.picks button:nth-child(4){inset:58% 35% 4% 46%}
+.picks button:nth-child(5){inset:58% 4% 4% 67%}
+#inspect{--bookw:min(45vh,72vw,550px);--bookw:min(45svh,72vw,550px);margin:auto;background:linear-gradient(155deg,#fffaf3,#fbe6de);border-radius:20px;width:min(94vw,80vh,920px);padding:clamp(15px,2.7vh,32px) clamp(12px,3vw,40px);max-height:96vh;max-height:96svh;overflow:auto;color:#492342}
+#inspect::backdrop{background:#201333a8;backdrop-filter:none}
+.itemhead,.itemnav,.jump{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.itemhead h2{font-size:clamp(18px,2.6vh,28px);letter-spacing:.09em}
+#inspect button:not(.corner,.hot,.magView,.sheetView){color:inherit;font-size:clamp(14px,1.9vh,18px);padding:.5em .94em;border-radius:30px;border:1px solid #71446c60}
+#inspect #putback{background:#482854;color:white!important}
+#lift{position:relative;margin:3.8vh auto 0;width:fit-content;max-width:100%;touch-action:pan-y}
+#inspect .reader-actions{margin-top:3.3vh;gap:clamp(6px,2vw,26px)}
+#inspect .jump{justify-content:center;margin-top:1.4vh}
+#inspect:not([data-kind="book"]) .jump,#inspect[data-kind="book"] .itemnav{display:none}
+#inspect .jump button{border:0!important;text-decoration:underline;text-underline-offset:4px}
+.itemnav{margin:3vh auto 0;max-width:500px;font-size:clamp(13px,2vh,19px)}
+.sheetView,.magView{display:block;overflow:hidden;position:relative;border-radius:8px;box-shadow:0 13px 26px -13px #401a4766;animation:take .28s ease-out}
+.sheetView{width:min(48vh,76vw);aspect-ratio:1500/1950}
+.sheetView img{width:100%}
+.magView img{position:absolute;max-width:none;top:0}
+.mag0{width:min(42vh,72vw);aspect-ratio:2/3}
+.mag0 img{width:225%;left:0}
+.mag1{width:min(68vh,82vw);aspect-ratio:1.14}
+.mag1 img{width:180%;right:0;top:-19%}
+@keyframes take{from{opacity:.35;transform:translateY(9px) rotate(-2deg)}}
+@media(max-height:560px){#inspect{width:min(94vw,640px);--bookw:42vh;padding:9px 15px}#inspect .jump{position:absolute;right:2%;top:40%;flex-direction:column}#lift{margin-top:15px}.sheetView{width:43vh}.magView{max-width:60vh}}
