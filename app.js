@@ -511,12 +511,12 @@ theme(0);showPage();navState();warm();
    tile.setAttribute('aria-label',paper?'点击切换贴纸':'点击切换冰箱贴');
    const pic=new Image();pic.alt=paper?titles[index]:$('itemname').textContent;
    pic.src=asset((paper?sheets[index]:'magnets')+'.webp');
-   tile.append(pic);tile.onclick=()=>move(1);
+   tile.append(pic);pic.draggable=false;tile.onclick=()=>move(1);
    const focused=lift.contains(document.activeElement);
-   lift.replaceChildren(tile);if(focused)tile.focus({preventScroll:true});
+   face.replaceChildren(tile);build();if(focused)tile.focus({preventScroll:true});
  }
  function move(d){
-   if(kind==='book'){turn(d);return}
+   if(kind==='book'){reset();turn(d);return}
    const n=kind==='paper'?4:2;index=(index+d+n)%n;display();
  }
  function fly(reverse=false){
@@ -533,7 +533,7 @@ theme(0);showPage();navState();warm();
    if(!i){
      $('itemname').textContent='嬷嬷神序历';
      back=false;onCover=true;showPage();
-     lift.replaceChildren(book);lift.after(actions);
+     face.replaceChildren(book);build();lift.after(actions);
    }else display();
    viewer.showModal();fly();
  };
@@ -542,7 +542,7 @@ theme(0);showPage();navState();warm();
  }
  viewer.onclose=()=>{
    if(kind==='book'){document.querySelector('.read-tools').before(book);document.querySelector('.tip').before(actions)}
-   lift.replaceChildren();
+   face.replaceChildren();
  };
  viewer.onclick=e=>{if(e.target===viewer)put()};
  viewer.onkeydown=e=>{
@@ -551,12 +551,65 @@ theme(0);showPage();navState();warm();
  };
  $('putback').onclick=put;
  $('older').onclick=()=>move(-1);$('newer').onclick=()=>move(1);
- $('tofront').onclick=()=>{if(!onCover&&beginFlip(-1,-1))finishFlip(true)};
- $('toback').onclick=()=>{if(!back&&beginFlip(1,12))finishFlip(true)};
- let x=0;
- lift.addEventListener('touchstart',e=>x=e.touches[0].clientX,{passive:true});
- lift.addEventListener('touchend',e=>{
-   const dx=e.changedTouches[0].clientX-x;
-   if(Math.abs(dx)>50&&!e.target.closest('.corner')){if(e.cancelable)e.preventDefault();move(dx<0?1:-1)}
- },{passive:false});
+ $('tofront').onclick=()=>{reset();if(!onCover&&beginFlip(-1,-1))finishFlip(true)};
+ $('toback').onclick=()=>{reset();if(!back&&beginFlip(1,12))finishFlip(true)};
+ const rotor=$('spin'),face=$('face'),reverse=$('reverse'),sides=$('sides');
+ let yaw=0,pitch=0,drag=null,suppress=false;
+ function draw(smooth=false){
+   rotor.style.transition=smooth&&!reduce.matches?'transform .42s cubic-bezier(.2,.7,.3,1)':'none';
+   rotor.style.transform='perspective(1600px) rotateX('+pitch+'deg) rotateY('+yaw+'deg)';
+ }
+ function reset(){yaw=360*Math.round(yaw/360);pitch=0;draw(true)}
+ function build(){
+   yaw=pitch=0;draw();reverse.replaceChildren();sides.replaceChildren();
+   const mag=kind==='mag',sheet=kind==='paper',depth=mag?9:sheet?2:12;
+   rotor.style.setProperty('--depth',depth+'px');
+   viewer.dataset.variant=index;
+   if(mag){
+     rotor.style.setProperty('--cut','url("'+asset('magnets.webp')+'")');
+     const plate=make('div','metal',reverse);
+     make('i','disc',plate);if(index)make('i','disc second',plate);
+   }else if(sheet){
+     const stamp=make('span','stamp',reverse);
+     stamp.textContent='嬷嬷神序历';
+   }else{
+     const backImage=new Image();backImage.src=asset('back.webp');backImage.alt='';reverse.append(backImage);
+     reverse.append(book.querySelector('.rings').cloneNode(true));
+   }
+   if(mag){
+     for(let n=1;n<depth;n++)make('div','rim',sides).style.transform='translateZ(-'+n+'px)';
+   }else for(const edge of ['left','right','top','bottom'])make('div','wall '+edge,sides);
+   $('older').textContent=sheet?'上一张':'上一枚';
+   $('newer').textContent=sheet?'下一张':'下一枚';
+ }
+ $('halfturn').onclick=()=>{yaw=180*(Math.round(yaw/180)+1);pitch=0;draw(true)};
+ $('straight').onclick=reset;
+ actions.addEventListener('click',()=>{if(viewer.open)reset()},true);
+ lift.addEventListener('dragstart',e=>e.preventDefault());
+ lift.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||e.button!==0||flip||e.target.closest('.corner'))return;
+   suppress=false;
+   drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,span:Math.max(190,lift.offsetWidth),moved:false};
+ });
+ lift.addEventListener('pointermove',e=>{
+   if(!drag||drag.id!==e.pointerId||(e.type==='lostpointercapture'&&e.target!==lift))return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(!drag.moved&&Math.hypot(dx,dy)<5)return;
+   if(!drag.moved){drag.moved=true;lift.setPointerCapture(e.pointerId);lift.classList.add('rotating')}
+   yaw=drag.yaw+dx*290/drag.span;pitch=clamp(drag.pitch-dy*115/drag.span,-65,65);draw();
+ });
+ function release(e){
+   if(!drag||drag.id!==e.pointerId||(e.type==='lostpointercapture'&&e.target!==lift))return;
+   suppress=drag.moved;drag=null;lift.classList.remove('rotating');
+   if(suppress){
+     const target=180*Math.round(yaw/180);
+     if(Math.abs(yaw-target)<10)yaw=target;
+     if(Math.abs(pitch)<7)pitch=0;
+     draw(true);
+   }
+ }
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])lift.addEventListener(type,release);
+ lift.addEventListener('click',e=>{
+   if(suppress&&e.detail){e.preventDefault();e.stopImmediatePropagation();suppress=false}
+ },true);
 }
