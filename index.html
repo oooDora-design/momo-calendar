@@ -7,12 +7,12 @@
 <title>嬷嬷神序历 · 2027 剪纸艺术台历</title>
 <meta name="description" content="沿着十二个月的节令，翻阅嬷嬷神的四季剪纸台历，查看每一天的农历与节日。">
 <link rel="icon" href="flower.svg">
-<link rel="preload" href="fonts/junya.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/junya.otf" as="font" type="font/otf" crossorigin>
 <link rel="preload" href="art/01.webp" as="image">
-<link rel="stylesheet" href="style.css?v=21">
-<script src="calendar.js?v=21" defer></script>
-<script src="cuts.js?v=21" defer></script>
-<script src="app.js?v=21" defer></script>
+<link rel="stylesheet" href="style.css?v=22">
+<script src="calendar.js?v=22" defer></script>
+<script src="cuts.js?v=22" defer></script>
+<script src="app.js?v=22" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -79,16 +79,16 @@
   <div class="story-inner">
    <div class="section-title"><img src="flower.svg" alt=""><h2 id="story-title">剪纸故事</h2></div>
    <div class="story-grid">
-    <div class="story-images" aria-hidden="true">
-     <div><img src="art/04.webp" loading="lazy" alt=""></div>
-     <div><img src="art/03.webp" loading="lazy" alt=""></div>
-     <div><img src="art/12.webp?v=plum" loading="lazy" alt=""></div>
+    <div class="story-images" role="group" aria-label="点击剪纸切换月份">
+     <button><img alt=""><span></span></button>
+     <button><img alt=""><span></span></button>
+     <button><img alt=""><span></span></button>
     </div>
     <div class="story-copy">
      <h3>一张纸里的四季</h3>
-     <p>《嬷嬷神序历》从满族剪纸中选取嬷嬷神的形象，把水族剪纸里的花叶纹样带进她的四季。</p>
-     <p>新年，她举起岁灯。到了端午，她登上龙舟。中秋的圆月下，两位嬷嬷神之间，藏着两对遥遥相望的玉兔。</p>
-     <p>翻过十二张纸，也就走完了二〇二七年。</p>
+     <div aria-live="polite" aria-atomic="true"><h4 id="storyMonth"></h4><p id="storyNote"></p></div>
+     <div class="storyNav"><button id="storyPrev">上一月</button><button id="storyNext">下一月</button></div>
+     <p class="storyHint">点击大图换月，也可以点小图看对应的故事。</p>
     </div>
    </div>
   </div>
