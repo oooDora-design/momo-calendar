@@ -9,10 +9,10 @@
 <link rel="icon" href="flower.svg">
 <link rel="preload" href="fonts/junya.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="art/01.webp" as="image">
-<link rel="stylesheet" href="style.css?v=20">
-<script src="calendar.js?v=20" defer></script>
-<script src="cuts.js?v=20" defer></script>
-<script src="app.js?v=20" defer></script>
+<link rel="stylesheet" href="style.css?v=21">
+<script src="calendar.js?v=21" defer></script>
+<script src="cuts.js?v=21" defer></script>
+<script src="app.js?v=21" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -34,7 +34,7 @@
   <a href="#story">剪纸故事</a>
  </nav>
  <div class="top-actions">
-  <button id="fullscreen" title="全屏欣赏" aria-label="全屏欣赏"><svg><use href="#expand"/></svg><span>全屏欣赏</span></button>
+  <button id="tourOpen" aria-label="操作演示">演示</button><button id="fullscreen" title="全屏欣赏" aria-label="全屏欣赏"><svg><use href="#expand"/></svg><span>全屏欣赏</span></button>
   <button id="hamburger" aria-label="展开导航" aria-expanded="false" aria-controls="navigation"><svg><use href="#menu"/></svg></button>
  </div></div>
 </header>
@@ -67,7 +67,7 @@
     </div>
     <div class="read-tools"><button class="zoom" id="sizeSwitch">切换 8寸</button><button class="zoom" id="zoom"><svg><use href="#zoom-icon"/></svg>放大查看</button></div>
    </div>
-   <div class="reader-actions"><button id="previous">上一页</button><button id="otherSide">看背面</button><span id="position" aria-live="polite"></span><button id="next">下一页</button></div>
+   <div class="reader-actions"><button id="previous">上一页</button><span id="position" aria-live="polite"></span><button id="next">下一页</button></div>
    <div id="monthJump" role="group" aria-label="跳转到月份"></div><p class="tip">拖动页角翻页，点击日期查看农历与节令</p>
  </section>
  <section id="gallery" aria-labelledby="gallery-title">
@@ -95,7 +95,7 @@
  </section>
 </main>
 <footer><a class="wordmark" href="#home"><img src="flower.svg" alt="">嬷嬷神序历</a><span>2027 · 剪纸艺术台历</span><a href="#home">回到首页</a></footer>
-<dialog id="closeup" aria-label="放大台历"><div class="lightbar"><button id="smaller">缩小</button><span id="zoom-label"></span><button id="larger">放大</button><button class="dismiss" aria-label="关闭放大视图"><svg><use href="#close"/></svg></button></div><div id="pan"><div id="largePage"></div></div></dialog>
+<dialog id="closeup" aria-label="放大台历"><div class="lightbar"><button id="smaller">缩小</button><span id="zoom-label"></span><button id="larger">放大</button><button class="dismiss" aria-label="关闭放大视图"><svg><use href="#close"/></svg></button></div><div id="pan"><div id="largePage"></div></div><div class="largeNav"><button id="largePrev">上一页</button><div id="largeMonths" aria-label="直接翻到月份"></div><button id="largeNext">下一页</button></div></dialog>
 <dialog id="day" aria-labelledby="event"><button class="dismiss" aria-label="关闭日期详情"><svg><use href="#close"/></svg></button>
  <div class="date-art"><img alt="" id="date-figure"></div>
  <div class="date-info"><div id="daystamp"></div><h2 id="event"></h2><div id="moon"></div><p id="detail"></p>
@@ -122,5 +122,8 @@
 <div class="itemnav"><button id="older">上一张</button><span aria-live="polite" id="itemnum"></span><button id="newer">下一张</button></div>
 <div class="jump"><button id="tofront">看封面</button><button id="toback">看封底</button></div>
 </dialog>
+<aside id="tour" hidden aria-label="操作演示">
+<button id="tourSkip">跳过</button><div class="sample"><div class="samplePaper"><img alt=""><img alt=""></div><i></i></div>
+<div class="tourText"><small></small><strong></strong><p></p><button id="tourNext">下一步</button></div></aside>
 </body>
 </html>
