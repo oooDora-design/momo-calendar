@@ -433,3 +433,20 @@ html{scrollbar-gutter:stable}
 #inspect[data-kind=mag] .rim:is(:first-child,:last-child){opacity:.88;background:linear-gradient(155deg,white,#bee3ed,white,#749cb9)}
 #inspect[data-kind=mag] .magView:after{content:'';position:absolute;inset:0;mask:var(--cut) center/100% 100%;clip-path:inherit;background:linear-gradient(125deg,transparent 20%,#fff5 31%,transparent 40%);pointer-events:none}
 #inspect[data-kind=mag][data-variant="0"] .magView:after{clip-path:inset(0 15% 0 0)}
+.boundLeaf{position:absolute;inset:0;transform-style:preserve-3d;transform-origin:center top;pointer-events:none;z-index:4}
+.boundLeaf img{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;box-shadow:0 8px 20px #23163447;transform:translateZ(.65px)}
+.boundLeaf img+img{transform:rotateX(180deg) translateZ(.65px)}
+#monthJump{display:grid;grid-template-columns:repeat(12,1fr);width:min(94%,760px);margin:15px auto 0;gap:4px;color:var(--ink)}
+#monthJump button{border-radius:24px;padding:8px 0;font-size:15px;white-space:nowrap}
+#monthJump button:hover,#monthJump button:focus-visible{background:#e7dded}
+#monthJump button[aria-pressed=true]{background:var(--ink);color:white}
+#inspect #monthJump{grid-template-columns:repeat(6,1fr);margin-top:8px}
+#inspect #monthJump button{font-size:14px;padding:5px 0}
+@media(max-width:750px){#monthJump{grid-template-columns:repeat(6,1fr);max-width:420px}}
+.tile{perspective:1150px;background:transparent}
+.tile .page{transform-style:preserve-3d;transition:transform 1.05s cubic-bezier(.38,.03,.22,1);background:transparent}
+.tile .page img{backface-visibility:hidden;transform:translateZ(1px)}
+.tile .page .cardRear{transform:rotateY(180deg) translateZ(1px)}
+.tile.showRear .page{transform:rotateY(180deg)}
+.tile span{background:white}
+@media(prefers-reduced-motion:reduce){.tile .page{transition:none}}

@@ -9,10 +9,10 @@
 <link rel="icon" href="flower.svg">
 <link rel="preload" href="fonts/junya.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="art/01.webp" as="image">
-<link rel="stylesheet" href="style.css?v=19">
-<script src="calendar.js?v=19" defer></script>
-<script src="cuts.js?v=19" defer></script>
-<script src="app.js?v=19" defer></script>
+<link rel="stylesheet" href="style.css?v=20">
+<script src="calendar.js?v=20" defer></script>
+<script src="cuts.js?v=20" defer></script>
+<script src="app.js?v=20" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -68,7 +68,7 @@
     <div class="read-tools"><button class="zoom" id="sizeSwitch">切换 8寸</button><button class="zoom" id="zoom"><svg><use href="#zoom-icon"/></svg>放大查看</button></div>
    </div>
    <div class="reader-actions"><button id="previous">上一页</button><button id="otherSide">看背面</button><span id="position" aria-live="polite"></span><button id="next">下一页</button></div>
-   <p class="tip">拖动页角翻页，点击日期查看农历与节令</p>
+   <div id="monthJump" role="group" aria-label="跳转到月份"></div><p class="tip">拖动页角翻页，点击日期查看农历与节令</p>
  </section>
  <section id="gallery" aria-labelledby="gallery-title">
   <div class="section-title"><img src="flower.svg" alt=""><h2 id="gallery-title">十二月令</h2></div>

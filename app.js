@@ -177,17 +177,22 @@ function page(m,interactive=true){
  });
  return p;
 }
-$('otherSide').onclick=()=>turn(verso?-1:1);
+$('otherSide').onclick=()=>{
+ if(flip||back)return;
+ verso=!verso;showPage();
+ if(!reduce.matches)$('poster').firstChild.animate([{transform:'perspective(900px) rotateY(88deg)'},{transform:'perspective(900px) rotateY(0deg)'}],{duration:440,easing:'ease-out'})
+};
 $('sizeSwitch').onclick=()=>{if(flip)return;editionSize=editionSize==='A4'?'8in':'A4';showPage()};
 function showPage(){
+ Array.from($('monthJump').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===currentSheet())));
  document.body.classList.toggle('eight',editionSize==='8in');
  $('sizeSwitch').textContent=editionSize==='A4'?'切换 8寸':'切换 A4';
  $('otherSide').hidden=back;$('otherSide').textContent=verso?'看正面':onCover?'看内侧':'看故事';
  let rev=document.querySelector('#reverse img');if(rev&&$('inspect').dataset.kind==='book')rev.src=verso?(onCover?editionSize+'/00-cover.webp':pageUrl(month)):other(onCover?-1:back?12:month);
  $('poster').replaceChildren(page(onCover?-1:back?12:month));
- document.querySelector('.tip').textContent='点击纸页或下滑翻页 · 上滑返回'+(!verso&&!back&&!onCover?' · 点击日期查看节令':'');
+ document.querySelector('.tip').textContent='点击纸页翻页 · 点击月份直达'+(!verso&&!back&&!onCover?' · 点击日期查看节令':'');
  $('position').textContent=back?'封底 · 团花':onCover?(editionSize==='8in'?'8寸':editionSize)+(verso?' · 内侧':' · 封面'):months[month]+' · '+themes[month]+(verso?' · 背面':'');
- $('previous').disabled=$('prevCorner').disabled=onCover&&!verso;
+ $('previous').disabled=$('prevCorner').disabled=onCover;
  $('next').disabled=$('nextCorner').disabled=back;
 }
 const warmed=new Map();
@@ -197,31 +202,40 @@ function warm(){
   for(const src of [pageUrl(n),artUrl(n)])if(!warmed.has(src)){const image=new Image();image.fetchPriority="low";image.decoding="async";image.src=src;warmed.set(src,image)}
  }
 }
-function beginFlip(dir,target){
- const now=back?26:onCover?0:2+month*2;
- const k=target===undefined?now+Number(verso)+dir:2*(target+1);
- if(flip||k<0||k>26)return false;
- flip={dir,k};return true
+let queuedFlip=null;
+const currentSheet=()=>onCover?-1:back?12:month;
+months.forEach((name,i)=>{
+ const b=make('button','',$('monthJump'));b.textContent=name;
+ b.onclick=()=>{if(i===currentSheet()){if(verso)$('otherSide').click();return}
+ if(beginFlip(i>currentSheet()?1:-1,i))finishFlip()}
+});
+function beginFlip(dir,target=currentSheet()+dir){
+ if(flip){queuedFlip={dir,target:arguments.length>1?target:undefined};return false}
+ if(target< -1||target>12||target===currentSheet())return false;
+ flip={dir,target};return true
 }
 async function finishFlip(){
- const {k,dir}=flip,host=$('poster'),old=host.firstElementChild;
- const m=Math.floor(k/2)-1;
- const next=page(m,false);
- if(k%2)next.firstChild.src=other(m);
+ const {target:m,dir}=flip,host=$('poster'),book=$('booklet'),old=host.firstElementChild;
+ const next=page(m,false),sheet=dir>0?currentSheet():m;
+ const leaf=make('div','boundLeaf'),front=new Image(),rear=new Image();
+ front.src=(dir>0?old:next).firstChild.src;rear.src=other(sheet);
+ leaf.append(front,rear);
+ let camera;
  try{
- await Promise.race([next.firstChild.decode().catch(()=>{}),new Promise(r=>setTimeout(r,450))]);
+ await Promise.race([Promise.all([front,rear,next.firstChild].map(im=>im.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,850))]);
  if(!reduce.matches){
- if(dir>0)host.append(next);else host.prepend(next);
- const leaf=dir>0?next:old;
- leaf.style.cssText='z-index:4;transform-origin:50% 0;box-shadow:0 9px 15px #20122948;pointer-events:none';
- const anim=leaf.animate([89,69,32,5,0].map((a,i)=>({transform:'perspective(1350px) rotateX('+a+'deg)',filter:'brightness('+[.62,.79,.91,1.02,1][i]+')'})),{duration:620,easing:'cubic-bezier(.33,.05,.24,1)',direction:dir>0?'normal':'reverse',fill:'both'});
- await anim.finished
+ host.replaceChildren(dir>0?next:old,leaf);
+ const opts={duration:1550,direction:dir>0?'normal':'reverse',fill:'both'};
+ camera=book.animate([0,.23,.74,1].map((offset,i)=>({offset,transform:i===0||i===3?'translateY(0%) scale(1)':'translateY(25%) scale(.5)',easing:'ease-in-out'})),opts);
+ const motion=leaf.animate([[0,0,1],[.18,14,1],[.37,88,1],[.56,176,1],[.64,180,1],[.74,180,1],[.86,182,0],[1,182,0]].map(([offset,a,opacity])=>({offset,transform:'perspective(1900px) rotateX('+a+'deg)',opacity,easing:'linear'})),opts);
+ await motion.finished;
  }
  }finally{
- verso=!!(k%2);onCover=m===-1;back=m===12;month=clamp(m,0,11);flip=null;showPage();theme(month);warm()
+ camera?.cancel();verso=false;onCover=m===-1;back=m===12;month=clamp(m,0,11);flip=null;showPage();theme(month);warm();
+ const pending=queuedFlip;queuedFlip=null;
+ if(pending&&beginFlip(pending.dir,pending.target===undefined?currentSheet()+pending.dir:pending.target))finishFlip()
  }
 }
-
 function turn(dir){if(beginFlip(dir))finishFlip()}
 $('previous').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
 let startPage,ignoreUntil=0;
@@ -287,8 +301,11 @@ months.forEach((name,i)=>{
  const tile=make('button','tile',rail),pic=make('div','page',tile);
  const img=make('img','',pic);img.src=pageUrl(i);img.loading='lazy';img.alt='';
  make('span','',tile).innerHTML=name+'<em>'+themes[i]+'</em>';
- tile.setAttribute('aria-label','翻到'+name+' · '+themes[i]);
- tile.onclick=()=>{if(!cancelClick){choose(i);goRead()}};
+ const reverseImg=make('img','cardRear',pic);reverseImg.src=other(i);reverseImg.alt='';reverseImg.loading='lazy';
+ tile.setAttribute('aria-pressed','false');tile.setAttribute('aria-label',name+' · '+themes[i]+'，查看背面');
+ tile.onclick=()=>{if(!cancelClick){
+ const shown=tile.classList.toggle('showRear');tile.setAttribute('aria-pressed',String(shown));
+ tile.setAttribute('aria-label',name+' · '+themes[i]+(shown?'，返回正面':'，查看背面'))}};
 });
 function railState(){
  const end=rail.scrollWidth-rail.clientWidth;
@@ -445,7 +462,7 @@ theme(0);showPage();navState();
    if(i===0||i===5){
      editionSize=i?'8in':'A4';verso=false;$('itemname').textContent=(editionSize==='8in'?'8寸':editionSize)+' · 嬷嬷神序历';
      back=false;onCover=true;showPage();
-     face.replaceChildren(book);build();lift.after(actions);
+     face.replaceChildren(book);build();lift.after(actions);actions.after($('monthJump'));
    }else display();
    viewer.showModal();fly();
  };
@@ -453,7 +470,7 @@ theme(0);showPage();navState();
    const a=fly(true);if(a)a.onfinish=()=>viewer.close();else viewer.close();
  }
  viewer.onclose=()=>{
-   if(kind==='book'){document.querySelector('.read-tools').before(book);document.querySelector('.tip').before(actions)}
+   if(kind==='book'){document.querySelector('.read-tools').before(book);document.querySelector('.tip').before(actions,$('monthJump'))}
    peel?.destroy();peel=null;face.replaceChildren();
  };
  viewer.onclick=e=>{if(e.target===viewer)put()};
@@ -556,6 +573,14 @@ function stickerBoard(tile,pic,variant,reverse,move){
      g.fillStyle=y%20?'#e9a1ad':'#dfc8be';g.beginPath();g.arc(x,y,1.75,0,Math.PI*2);g.fill()
    }
    g.drawImage(pic,0,0,pic.naturalWidth,pic.naturalHeight*89/520,0,0,400,89);
+   if(variant===3){
+     b.save();b.resetTransform();b.drawImage(liner,0,0);b.restore();
+     for(const {p} of cuts){
+       b.save();b.lineJoin='round';b.shadowColor='rgba(95,38,79,.32)';b.shadowOffsetY=2;b.shadowBlur=3;
+       b.strokeStyle='#fff';b.lineWidth=3.6;b.stroke(p);b.shadowColor='transparent';
+       b.clip(p);b.drawImage(pic,0,0,400,520);b.restore()
+     }
+   }
    const k=backing.getContext('2d');k.drawImage(liner,0,0);
    if(logo.naturalWidth)k.drawImage(logo,0,0,555,360,80*scale,193*scale,170*scale,110*scale);
    ready=true;paint();tile.classList.add('ready')
@@ -578,7 +603,7 @@ function stickerBoard(tile,pic,variant,reverse,move){
      ctx.save();pose();
      ctx.shadowColor='rgba(55,22,63,.45)';ctx.shadowOffsetY=(2+9*t)*scale;ctx.shadowOffsetX=3*t*scale;ctx.shadowBlur=(3+6*t)*scale;
      ctx.fillStyle='#fffdfa';ctx.fill(p);ctx.shadowColor='transparent';
-     ctx.lineWidth=1.4;ctx.lineJoin='round';ctx.strokeStyle='#fffaf1';ctx.stroke(p);
+     ctx.lineWidth=variant===3?3.6:1.4;ctx.lineJoin='round';ctx.strokeStyle='#fffaf1';ctx.stroke(p);
      ctx.clip(p);surface(base);
      let grad=ctx.createLinearGradient(0,fold-15,0,fold+26);
      grad.addColorStop(0,'#ffffff00');grad.addColorStop(.36,'rgba(65,29,66,'+.32*bend+')');grad.addColorStop(.6,'rgba(255,255,255,'+.56*bend+')');grad.addColorStop(1,'#ffffff00');ctx.fillStyle=grad;ctx.fill(p);ctx.restore()
