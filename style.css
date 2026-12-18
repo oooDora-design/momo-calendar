@@ -505,8 +505,8 @@ body,button,a,dialog,small,strong,b,em{font-family:MomoRuiSong23,"Songti SC",ser
 .read-tools .zoom{font-size:1rem;line-height:1.5;letter-spacing:.045em;min-height:38px;gap:.45em}
 .zoom svg{width:1.14em;height:1.14em;flex:none}
 .tip,.story-copy .storyHint{font-size:clamp(14px,1.05vw,17px);line-height:1.65;letter-spacing:.035em;color:#52617b}
-.scroll{left:5.2%;bottom:5%;color:var(--ink)}
-.scroll i:after{box-shadow:0 6px 0 #16275477}
+.scroll{left:72%;bottom:5.3%;color:white;filter:drop-shadow(0 1px 2px #18234e55)}
+.scroll i:after{box-shadow:0 6px 0 #fffb}
 .story-images button{position:relative;overflow:hidden;transition:background .36s;min-width:0;min-height:0}
 .story-images button:nth-child(2){grid-row:1/3;grid-column:2}
 .story-images img{position:absolute;max-width:none;height:auto;pointer-events:none}
@@ -522,3 +522,10 @@ body,button,a,dialog,small,strong,b,em{font-family:MomoRuiSong23,"Songti SC",ser
 @media(max-width:760px){.story-images{aspect-ratio:1.15}.meta{font-size:clamp(19px,5.5vw,26px)}.story-copy .storyHint{font-size:14px}.read-tools{gap:16px}.zoom{display:inline-flex}}
 
 body,body *{font-family:MomoRuiSong23,"Songti SC",serif;font-weight:400;font-style:normal;font-synthesis:none}
+
+:root{--cover-band:linear-gradient(90deg,#b8b2f4 0% 4.96%,#fef09f 4.96% 10.08%,#b8b2f4 10.08% 15.5%,#fef09f 15.5% 20.78%,#b8b2f4 20.78% 26.2%,#fef09f 26.2% 31.32%,#b8b2f4 31.32% 36.82%,#fef09f 36.82% 42.09%,#b8b2f4 42.09% 47.6%,#fef09f 47.6% 52.71%,#b8b2f4 52.71% 58.14%,#fef09f 58.14% 63.33%,#b8b2f4 63.33% 68.91%,#fef09f 68.91% 74.03%,#b8b2f4 74.03% 79.53%,#fef09f 79.53% 84.65%,#b8b2f4 84.65% 90.08%,#fef09f 90.08% 95.19%,#b8b2f4 95.19% 100%)}
+.page.cover25::after,#inspect[data-kind=book] #reverse::after{content:"";position:absolute;inset:90.3% 0 0;background:var(--cover-band);pointer-events:none}
+#giftstage .picks button:is(:first-child,:last-child){container-type:size;--ar:.70691}
+#giftstage .picks button:last-child{--ar:.75}
+#giftstage .picks button:is(:first-child,:last-child)::before{content:"";position:absolute;z-index:1;pointer-events:none;left:50%;transform:translateX(-50%);width:min(96cqw,calc(96cqh * var(--ar)));height:min(9.312cqh,calc(9.312cqw / var(--ar)));bottom:calc(50% - min(48cqh,calc(48cqw / var(--ar))));background:var(--cover-band)}
+h1 svg.ruiTitle{display:block;width:4.01em;height:1.16em;overflow:visible;fill:currentColor;stroke:none}

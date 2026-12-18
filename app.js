@@ -145,9 +145,21 @@ function rect(el,box){
 }
 const tales=["元旦子时，第一盏岁灯照亮冰河，灯影里化生出双灯嬷嬷。她性子沉稳寡言，却总抢在岁首第一个把红灯笼举过头顶，替人间试亮新年的路。","除夕爆竹震落窗花，四色纸屑聚成四个爱热闹的迎春嬷嬷。她们生来爱串门、爱手拉手，谁家饺子下锅，她们就往谁家门槛上撒一把彩福。","春雷滚过枯枝时，她是从惊雷与花蕊里一起醒来的。性子机灵又带点急，听见土里虫儿翻身，就急着把蝶翼般的花冠抖开，催万物别赖床。","细雨打湿柳梢与青烟，她由一缕思念化生。性子安静柔和，不爱说话，只在清明时节替人添一炷香、看一眼远山，把想念化成轻烟托给风。","立夏清早，第一片新荷悄悄舒展，叶心的露珠里坐着莲花嬷嬷。她性子慢，谁急着催花开，她就递去一片荷叶，邀他坐在池边听一会儿蛙声。","艾叶与龙舟鼓声交汇时，六名剪影健儿从江浪里跃出。个个脾气豪爽、争强好胜，闻见艾草香就跳上龙舟，喊着号子把五毒邪气一路赶出水面。","小暑暑气蒸腾，泥塘里长成的白藕化成了三姐妹。她们憨厚实诚、力气不小，偏又心细，总把脆藕切成片，给热得没胃口的人家送一口清甜。","七夕夜双燕衔花掠过天河，落下的花粉与相思凝成双生嬷嬷。她们浪漫又爱笑，最爱看有情人牵手，便拿花枝与心结替人把红线系牢。","中秋夜月华最盛，两只玉兔从月宫跃入人间剪纸，化作一对神情肃穆的双生嬷嬷，合力将黄月托上中天。她们性子清冷又执拗，不爱嬉闹，只安安静静守着圆月与兔影，替人间把团圆看牢。","重阳这天，登高的脚步声惊醒了南瓜里的秋收嬷嬷。她挎着一篮红柿子追上山，见人就分，却把最甜的那几个留给了山下的老人。","立冬初雪落下的瞬间，寒气凝出冰晶雪花，与人间灶火的余温相拥，化生出这位通体冰蓝却胸藏暖意的嬷嬷神。她性子外冷内热、安静心细，总是把雪花举过头顶，却把一整个冬天的暖意悄悄揣在怀里。","冬至夜最长、寒气最重，霜雪落在腊梅枝头时，枝影与一缕暖意相融，生出了这位蓝白渐变的梅雪嬷嬷。她性子外冷内暖、安然知足，闭着眼笑迎风雪，左右梅枝一展，就把冬至的饺香与春讯悄悄递向人间。"];
 function other(m){if(m===12)return asset('A4/13-rear.webp');return editionSize+'/'+(m===-1?'00-inside':m===12?'13-rear':pad(m+1)+'-back')+'.webp'}
+const coverStops=[0, 4.96, 10.08, 15.5, 20.78, 26.2, 31.32, 36.82, 42.09, 47.6, 52.71, 58.14, 63.33, 68.91, 74.03, 79.53, 84.65, 90.08, 95.19, 100],coverColors=["#b8b2f4", "#fef09f"];
+function paintSheet(ctx,img,w,h){
+ ctx.drawImage(img,0,0,w,h);
+ if(!img.classList.contains('coverPrint25'))return;
+ ctx.save();
+ const y=h*.903;
+ ctx.fillStyle=coverColors[0];ctx.fillRect(0,y,w,h-y);
+ ctx.fillStyle=coverColors[1];
+ for(let i=1;i<coverStops.length-1;i+=2)ctx.fillRect(w*coverStops[i]/100,y,w*(coverStops[i+1]-coverStops[i])/100,h-y);
+ ctx.restore()
+}
 function page(m,interactive=true){
  const p=make('div','page');const img=make('img','',p);
 
+ if(m===-1||m===12){p.classList.add('cover25');img.classList.add('coverPrint25')}
  if(m===12){img.src=other(12);img.alt='桃霞团花封底';return p}
  if(m===-1){
   img.alt=interactive?'嬷嬷神序历 · 2027 桃霞封面与全年索引':'';
@@ -257,7 +269,7 @@ function drawFlip(t){
  const hasPrint=print.complete&&print.naturalWidth;
  const front=path(flat);
  c.save();c.clip(front);
- if(hasPrint)c.drawImage(print,0,0,w,h);
+ if(hasPrint)paintSheet(c,print,w,h);
  else{c.fillStyle='#f8f8f5';c.fillRect(0,0,w,h)}
  c.restore();
  if(lift.length<3||t<.0001)return;
@@ -289,7 +301,7 @@ function drawFlip(t){
   c.save();
   const k=2*split+radius-r;
   c.transform(1-2*nx*nx,-2*nx*ny,-2*nx*ny,1-2*ny*ny,k*nx,k*ny);
-  c.globalAlpha=.075;c.drawImage(print,0,0,w,h);c.restore();
+  c.globalAlpha=.075;paintSheet(c,print,w,h);c.restore();
  }
  c.fillStyle=tone(-r*5,0,[[0,'#ffffff16'],[.36,'#fffefa20'],[.65,'#55516b23'],[.8,'#83829438'],[.897,'#ffffffa8'],[.952,'#fffefae6'],[.987,'#cecdd0ce'],[1,'#878896']]);
  c.fill(back);c.strokeStyle='#ffffffc9';c.lineWidth=1.55;c.stroke(back);
