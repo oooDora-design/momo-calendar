@@ -9,9 +9,10 @@
 <link rel="icon" href="flower.svg">
 <link rel="preload" href="fonts/junya.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="art/01.webp" as="image">
-<link rel="stylesheet" href="style.css?v=13">
-<script src="calendar.js?v=3" defer></script>
-<script src="app.js?v=13" defer></script>
+<link rel="stylesheet" href="style.css?v=19">
+<script src="calendar.js?v=19" defer></script>
+<script src="cuts.js?v=19" defer></script>
+<script src="app.js?v=19" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -46,7 +47,6 @@
     <div class="year"><span>2027</span><i></i>剪纸艺术台历</div></div>
     <div class="caption" aria-live="polite" aria-atomic="true">
      <div class="meta"><span class="count"><b id="counter">01</b><span>12</span></span><h2 id="edition">一月 · 元旦</h2></div>
-     <p id="line">双手托起日月，迎接新年的第一缕光。</p>
     </div>
     <div class="gift-actions"><button class="enter" id="enter"><svg><use href="#book"/></svg>翻开台历</button><button id="unwrap" aria-haspopup="dialog" aria-controls="giftbox">打开礼盒</button></div>
    </div>
@@ -65,9 +65,9 @@
      <button id="prevCorner" class="corner prev" aria-label="向前翻一页"></button>
      <button id="nextCorner" class="corner next" aria-label="向后翻一页"></button>
     </div>
-    <div class="read-tools"><button class="zoom" id="zoom"><svg><use href="#zoom-icon"/></svg>放大查看</button></div>
+    <div class="read-tools"><button class="zoom" id="sizeSwitch">切换 8寸</button><button class="zoom" id="zoom"><svg><use href="#zoom-icon"/></svg>放大查看</button></div>
    </div>
-   <div class="reader-actions"><button id="previous">上一页</button><span id="position" aria-live="polite"></span><button id="next">下一页</button></div>
+   <div class="reader-actions"><button id="previous">上一页</button><button id="otherSide">看背面</button><span id="position" aria-live="polite"></span><button id="next">下一页</button></div>
    <p class="tip">拖动页角翻页，点击日期查看农历与节令</p>
  </section>
  <section id="gallery" aria-labelledby="gallery-title">
@@ -87,7 +87,7 @@
     <div class="story-copy">
      <h3>一张纸里的四季</h3>
      <p>《嬷嬷神序历》从满族剪纸中选取嬷嬷神的形象，把水族剪纸里的花叶纹样带进她的四季。</p>
-     <p>新年，她托起日月。到了端午，她登上龙舟。中秋的圆月下，两位嬷嬷神之间，藏着两对遥遥相望的玉兔。</p>
+     <p>新年，她举起岁灯。到了端午，她登上龙舟。中秋的圆月下，两位嬷嬷神之间，藏着两对遥遥相望的玉兔。</p>
      <p>翻过十二张纸，也就走完了二〇二七年。</p>
     </div>
    </div>
@@ -105,14 +105,14 @@
  <button id="giftclose" aria-label="关闭礼盒展示">×</button>
  <div role="group" id="giftstage" aria-label="开合桃霞礼盒" aria-expanded="false">
   <span class="case">
-   <span class="tray"><img src="tray.webp" fetchpriority="low" decoding="async" alt="紫色内托，左侧为台历，右上两套贴纸，右下为立冬与小暑异形冰箱贴"><img class="printed" src="cover.webp" alt=""></span>
+   <span class="tray"></span>
    <span class="picks" hidden>
-<button aria-label="拿起台历"></button><button aria-label="拿起贴纸 A 套"></button><button aria-label="拿起贴纸 B 套"></button><button aria-label="拿起十一月冰箱贴"></button><button aria-label="拿起七月冰箱贴"></button></span>
+<button aria-label="拿起A4 台历"><img alt="" data-file="A4/00-cover.webp"></button><button aria-label="拿起贴纸 A 套"><img alt="" data-file="a1.webp"></button><button aria-label="拿起贴纸 B 套"><img alt="" data-file="b1.webp"></button><button aria-label="拿起十一月冰箱贴"><img alt="" data-file="clear0.webp"></button><button aria-label="拿起七月冰箱贴"><img alt="" data-file="clear1.webp"></button><button aria-label="拿起8寸台历"><img alt="" data-file="8in/00-cover.webp"></button></span>
 <span class="pull"></span><span class="shade"></span>
    <span class="lid"><span class="outside"><img src="lid.webp" fetchpriority="low" decoding="async" alt="嬷嬷神序历 2027 桃霞礼盒"></span><span class="inside"></span><span class="edge"></span></span>
   </span>
  </div>
- <div class="giftbar"><div><h2 id="giftname">桃霞礼盒</h2><p>点击台历、贴纸或冰箱贴，拿起来看看</p></div>
+ <div class="giftbar"><div><h2 id="giftname">桃霞礼盒</h2><p>A4 与 8寸台历 · 四张贴纸 · 两枚透明亚克力冰箱贴</p></div>
  <div class="gift-actions"><button id="again">打开礼盒</button><button id="giftread">翻阅台历</button></div></div>
 </dialog>
 <dialog id="inspect" aria-labelledby="itemname">

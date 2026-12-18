@@ -124,11 +124,11 @@ function theme(m){
  const [bg,blue,disc]=palette[m];
  document.documentElement.style.cssText='--bg:'+bg+';--blue:'+blue+';--disc:'+disc;
  $('counter').textContent=pad(m+1);$('edition').textContent=months[m]+' · '+themes[m];
- $('line').textContent=lines[m];coverArt(m);setDial(m);
+ coverArt(m);setDial(m);
 }
 function choose(m){
- if(flip||(!onCover&&!back&&m===month))return;
- back=false;onCover=false;
+ if(flip||(!verso&&!onCover&&!back&&m===month))return;
+ verso=false;back=false;onCover=false;
  month=m;theme(m);showPage();warm();
 }
 function goRead(){closeMenu();$('reader').scrollIntoView({behavior:smooth(),block:'start'})}
@@ -139,14 +139,19 @@ $('dial').onkeydown=e=>{
 };
 function rect(el,box){
  const [x,y,w,h]=box;
- Object.assign(el.style,{left:percent(x),top:percent(y),width:percent(w),height:percent(h)});
+ const ph=editionSize==='A4'?3508:2480,top=onCover&&el.classList.contains('indexMonth')?.016:142/ph,cover=el.classList.contains('indexMonth'),pad=cover?Math.max(0,142/ph-.016):top;
+ const sx=(1-pad/.904)*(editionSize==="8in"?1684/1800:1),sy=(.904-pad)/(cover?.957:[.9027,.902,.9013,.9015,.8985,.9023,.9015,.9008,.8975,.9008,.8988,.9008][month]);
+ Object.assign(el.style,{left:percent((1-sx)/2+x*sx),top:percent(editionSize==="8in"?(10+2480*(pad+y*sy)*2160/2242)/2400:pad+y*sy),width:percent(w*sx),height:percent(h*sy*(editionSize==="8in"?2480*2160/2242/2400:1))});
 }
+const tales=["元旦子时，第一盏岁灯照亮冰河，灯影里化生出双灯嬷嬷。她性子沉稳寡言，却总抢在岁首第一个把红灯笼举过头顶，替人间试亮新年的路。","除夕爆竹震落窗花，四色纸屑聚成四个爱热闹的迎春嬷嬷。她们生来爱串门、爱手拉手，谁家饺子下锅，她们就往谁家门槛上撒一把彩福。","春雷滚过枯枝时，她是从惊雷与花蕊里一起醒来的。性子机灵又带点急，听见土里虫儿翻身，就急着把蝶翼般的花冠抖开，催万物别赖床。","细雨打湿柳梢与青烟，她由一缕思念化生。性子安静柔和，不爱说话，只在清明时节替人添一炷香、看一眼远山，把想念化成轻烟托给风。","立夏清早，第一片新荷悄悄舒展，叶心的露珠里坐着莲花嬷嬷。她性子慢，谁急着催花开，她就递去一片荷叶，邀他坐在池边听一会儿蛙声。","艾叶与龙舟鼓声交汇时，六名剪影健儿从江浪里跃出。个个脾气豪爽、争强好胜，闻见艾草香就跳上龙舟，喊着号子把五毒邪气一路赶出水面。","小暑暑气蒸腾，泥塘里长成的白藕化成了三姐妹。她们憨厚实诚、力气不小，偏又心细，总把脆藕切成片，给热得没胃口的人家送一口清甜。","七夕夜双燕衔花掠过天河，落下的花粉与相思凝成双生嬷嬷。她们浪漫又爱笑，最爱看有情人牵手，便拿花枝与心结替人把红线系牢。","中秋夜月华最盛，两只玉兔从月宫跃入人间剪纸，化作一对神情肃穆的双生嬷嬷，合力将黄月托上中天。她们性子清冷又执拗，不爱嬉闹，只安安静静守着圆月与兔影，替人间把团圆看牢。","重阳这天，登高的脚步声惊醒了南瓜里的秋收嬷嬷。她挎着一篮红柿子追上山，见人就分，却把最甜的那几个留给了山下的老人。","立冬初雪落下的瞬间，寒气凝出冰晶雪花，与人间灶火的余温相拥，化生出这位通体冰蓝却胸藏暖意的嬷嬷神。她性子外冷内热、安静心细，总是把雪花举过头顶，却把一整个冬天的暖意悄悄揣在怀里。","冬至夜最长、寒气最重，霜雪落在腊梅枝头时，枝影与一缕暖意相融，生出了这位蓝白渐变的梅雪嬷嬷。她性子外冷内暖、安然知足，闭着眼笑迎风雪，左右梅枝一展，就把冬至的饺香与春讯悄悄递向人间。"];
+function other(m){return editionSize+'/'+(m===-1?'00-inside':m===12?'13-rear':pad(m+1)+'-back')+'.webp'}
 function page(m,interactive=true){
  const p=make('div','page');const img=make('img','',p);
- if(m===12){img.src=asset('back.webp');img.alt='桃霞团花封底';return p}
+ if(interactive&&verso&&m<12){img.src=other(m);img.alt=m<0?'封面内侧':tales[m];return p}
+ if(m===12){img.src=other(12);img.alt='桃霞团花封底';return p}
  if(m===-1){
   img.alt=interactive?'嬷嬷神序历 · 2027 桃霞封面与全年索引':'';
-  img.src=asset('cover.webp');
+  img.src=editionSize+'/00-cover.webp';if(editionSize==='8in'){img.alt='8寸桃霞封面';return p}
   if(interactive){
    const overlay=make('div','hotzone',p);
    months.forEach((name,i)=>{
@@ -172,11 +177,17 @@ function page(m,interactive=true){
  });
  return p;
 }
+$('otherSide').onclick=()=>turn(verso?-1:1);
+$('sizeSwitch').onclick=()=>{if(flip)return;editionSize=editionSize==='A4'?'8in':'A4';showPage()};
 function showPage(){
+ document.body.classList.toggle('eight',editionSize==='8in');
+ $('sizeSwitch').textContent=editionSize==='A4'?'切换 8寸':'切换 A4';
+ $('otherSide').hidden=back;$('otherSide').textContent=verso?'看正面':onCover?'看内侧':'看故事';
+ let rev=document.querySelector('#reverse img');if(rev&&$('inspect').dataset.kind==='book')rev.src=verso?(onCover?editionSize+'/00-cover.webp':pageUrl(month)):other(onCover?-1:back?12:month);
  $('poster').replaceChildren(page(onCover?-1:back?12:month));
- document.querySelector('.tip').textContent=back?'向前翻页，回看四季':onCover?'拖动右下角翻开台历，或点击月份直接翻阅':'拖动页角翻页，点击日期查看农历与节令';
- $('position').textContent=back?'封底 · 团花':onCover?'封面 · 全年':months[month]+' · '+themes[month];
- $('previous').disabled=$('prevCorner').disabled=onCover;
+ document.querySelector('.tip').textContent='点击纸页或下滑翻页 · 上滑返回'+(!verso&&!back&&!onCover?' · 点击日期查看节令':'');
+ $('position').textContent=back?'封底 · 团花':onCover?(editionSize==='8in'?'8寸':editionSize)+(verso?' · 内侧':' · 封面'):months[month]+' · '+themes[month]+(verso?' · 背面':'');
+ $('previous').disabled=$('prevCorner').disabled=onCover&&!verso;
  $('next').disabled=$('nextCorner').disabled=back;
 }
 const warmed=new Map();
@@ -186,145 +197,46 @@ function warm(){
   for(const src of [pageUrl(n),artUrl(n)])if(!warmed.has(src)){const image=new Image();image.fetchPriority="low";image.decoding="async";image.src=src;warmed.set(src,image)}
  }
 }
-function beginFlip(dir,target=(onCover?-1:back?12:month)+dir){
- if(flip||target< -1||target>12)return false;
- const book=$('booklet'),p=$('poster'),{width:w,height:h}=book.getBoundingClientRect();
- const print=p.querySelector('img'),curl=make('canvas','curl',book);
- curl.setAttribute('aria-hidden','true');
- const scale=Math.min(2,devicePixelRatio||1,1100/w);
- curl.width=Math.ceil(3*w*scale);curl.height=Math.ceil(1.8*h*scale);
- const ctx=curl.getContext('2d');
- const stock=document.createElement('canvas');stock.width=stock.height=128;
- const sc=stock.getContext('2d'),grain=sc.createImageData(128,128);
- for(let k=0;k<grain.data.length;k+=4){
-  const shade=248-Math.random()*13;
-  grain.data.set([shade+4,shade+3,shade,255],k);
- }
- sc.putImageData(grain,0,0);
- const under=page(target,false);
- p.replaceChildren(under);book.classList.add('turning');
- flip={dir,target,w,h,curl,ctx,print,scale,stock:ctx.createPattern(stock,'repeat'),progress:0,ending:false,angle:.68};
- drawFlip(0);return true;
+function beginFlip(dir,target){
+ const now=back?26:onCover?0:2+month*2;
+ const k=target===undefined?now+Number(verso)+dir:2*(target+1);
+ if(flip||k<0||k>26)return false;
+ flip={dir,k};return true
 }
-function drawFlip(t){
- const f=flip;if(!f)return;
- f.progress=t;
- const {dir,w,h,ctx:c,print,scale:s,curl}=f;
- c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,curl.width,curl.height);
- c.setTransform(s,0,0,s,w*s,.4*h*s);
- const a=f.angle*(1-.87*t*t),nx=dir*Math.cos(a),ny=Math.sin(a);
- const length=w*Math.abs(nx)+h*ny,split=(dir>0?nx*w:0)+h*ny-t*length;
- const distance=([x,y])=>x*nx+y*ny-split;
- const corners=[[0,0],[w,0],[w,h],[0,h]];
- const flat=[],lift=[];
- corners.forEach((p,i)=>{
-  const next=corners[(i+1)%4],u=distance(p),v=distance(next);
-  if(u<=0)flat.push(p);
-  if(u>=0)lift.push(p);
-  if(u*v<0){
-   const q=u/(u-v),pt=[p[0]+(next[0]-p[0])*q,p[1]+(next[1]-p[1])*q];
-   flat.push(pt);lift.push(pt);
-  }
- });
- function path(points){
-  const p=new Path2D();
-  for(const [x,y] of points)p.lineTo(x,y);
-  p.closePath();return p;
+async function finishFlip(){
+ const {k,dir}=flip,host=$('poster'),old=host.firstElementChild;
+ const m=Math.floor(k/2)-1;
+ const next=page(m,false);
+ if(k%2)next.firstChild.src=other(m);
+ try{
+ await Promise.race([next.firstChild.decode().catch(()=>{}),new Promise(r=>setTimeout(r,450))]);
+ if(!reduce.matches){
+ if(dir>0)host.append(next);else host.prepend(next);
+ const leaf=dir>0?next:old;
+ leaf.style.cssText='z-index:4;transform-origin:50% 0;box-shadow:0 9px 15px #20122948;pointer-events:none';
+ const anim=leaf.animate([89,69,32,5,0].map((a,i)=>({transform:'perspective(1350px) rotateX('+a+'deg)',filter:'brightness('+[.62,.79,.91,1.02,1][i]+')'})),{duration:620,easing:'cubic-bezier(.33,.05,.24,1)',direction:dir>0?'normal':'reverse',fill:'both'});
+ await anim.finished
  }
- function tone(from,to,stops){
-  const g=c.createLinearGradient((split+from)*nx,(split+from)*ny,(split+to)*nx,(split+to)*ny);
-  stops.forEach(([at,color])=>g.addColorStop(at,color));return g;
+ }finally{
+ verso=!!(k%2);onCover=m===-1;back=m===12;month=clamp(m,0,11);flip=null;showPage();theme(month);warm()
  }
- const wave=Math.sin(Math.PI*t),r=Math.max(.2,Math.min(.068*w*(.42+.58*wave),t*length*.38));
- const hasPrint=print.complete&&print.naturalWidth;
- const front=path(flat);
- c.save();c.clip(front);
- if(hasPrint)c.drawImage(print,0,0,w,h);
- else{c.fillStyle='#f8f8f5';c.fillRect(0,0,w,h)}
- c.restore();
- if(lift.length<3||t<.0001)return;
- c.save();c.beginPath();c.rect(0,0,w,h);c.clip();
- c.fillStyle=tone(0,2.4*r,[[0,'#13173287'],[.13,'#16172b53'],[.53,'#10152a22'],[1,'#13173100']]);
- c.fill(path(lift));c.restore();
- // Project the rolled edge onto a half cylinder, then continue along its tangent.
- const radius=r*Math.PI/2;
- const bend=pt=>{
-  const u=Math.max(0,distance(pt));
-  const retreat=u<radius?r*(1-Math.cos(u/r)):r+u-radius;
-  return [pt[0]-nx*(u+retreat),pt[1]-ny*(u+retreat)];
- };
- const rim=[];
- lift.forEach((p,i)=>{
-  const b=lift[(i+1)%lift.length];
-  const n=Math.min(80,Math.ceil(Math.hypot(p[0]-b[0],p[1]-b[1])/5));
-  for(let j=0;j<n;j++)rim.push(bend([p[0]+(b[0]-p[0])*j/n,p[1]+(b[1]-p[1])*j/n]));
- });
- const back=path(rim);
- c.save();
- c.shadowColor='rgba(12,15,37,.32)';c.shadowBlur=s*(3+wave*w*.052);
- c.shadowOffsetX=s*dir*wave*w*.012;c.shadowOffsetY=s*(2+wave*w*.039);
- c.fillStyle='#d2cfc9';c.fill(back);
- c.restore();
- c.save();c.translate(.6*dir,1.45);c.fillStyle='#aaa9aa';c.fill(back);c.restore();
- c.save();c.clip(back);c.fillStyle=f.stock;c.fill(back);
- if(hasPrint){
-  c.save();
-  const k=2*split+radius-r;
-  c.transform(1-2*nx*nx,-2*nx*ny,-2*nx*ny,1-2*ny*ny,k*nx,k*ny);
-  c.globalAlpha=.075;c.drawImage(print,0,0,w,h);c.restore();
- }
- c.fillStyle=tone(-r*5,0,[[0,'#ffffff16'],[.36,'#fffefa20'],[.65,'#55516b23'],[.8,'#83829438'],[.897,'#ffffffa8'],[.952,'#fffefae6'],[.987,'#cecdd0ce'],[1,'#878896']]);
- c.fill(back);c.strokeStyle='#ffffffc9';c.lineWidth=1.55;c.stroke(back);
- c.restore();
- curl.style.opacity=String(clamp((1-t)*5.5,0,1));
-}
-function finishFlip(commit){
- if(!flip||flip.ending)return;
- const f=flip,from=f.progress,to=commit?1:0;
- f.ending=true;
- const duration=reduce.matches?0:(commit?920:450)*Math.max(.32,Math.abs(to-from)),start=performance.now();
- function step(now){
-  if(f!==flip)return;
-  const q=duration?clamp((now-start)/duration,0,1):1;
-  drawFlip(from+(to-from)*(q*q*(3-2*q)));
-  if(q<1)requestAnimationFrame(step);
-  else{
-   f.curl.remove();$('booklet').classList.remove('turning');flip=null;
-   if(commit){onCover=f.target===-1;back=f.target===12;month=clamp(f.target,0,11);theme(month);warm()}
-   showPage();
-   if(commit&&!reduce.matches)$("booklet").animate([{transform:"translateY(0)"},{transform:"translateY(1.5px)",offset:.25},{transform:"translateY(0)"}],{duration:240,easing:"ease-out"});
-  }
- }
- requestAnimationFrame(step);
-}
-function turn(dir){if(beginFlip(dir))finishFlip(true)}
-$('previous').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
-for(const dir of [-1,1]){
- const grip=$(dir>0?'nextCorner':'prevCorner');
- grip.onclick=e=>{if(e.detail===0)turn(dir)};
- grip.onpointerdown=e=>{
-  if(e.button!==0||!e.isPrimary||!beginFlip(dir))return;
-  e.preventDefault();const f=flip,id=e.pointerId;
-  grip.setPointerCapture(id);
-  let drag=0;
-  grip.onpointermove=ev=>{
-   if(ev.pointerId!==id||flip!==f||f.ending)return;
-   const dx=dir*(e.clientX-ev.clientX),dy=e.clientY-ev.clientY;
-   drag=Math.max(drag,Math.hypot(dx,dy));
-   f.angle=clamp(Math.atan2(Math.max(18,dy+18),Math.max(28,dx+36)),.13,.91);
-   const a=f.angle,dist=2*(Math.cos(a)*f.w+Math.sin(a)*f.h);
-   drawFlip(clamp((dx*Math.cos(a)+dy*Math.sin(a)+14)/dist,.005,.88));
-  };
-  const end=ev=>{
-   if(ev.pointerId!==id||flip!==f)return;
-   grip.onpointerup=grip.onlostpointercapture=grip.onpointercancel=grip.onpointermove=null;
-   if(grip.hasPointerCapture(id))grip.releasePointerCapture(id);
-   finishFlip(ev.type==='pointerup'&&(drag<7||f.progress>.125));
-  };
-  grip.onpointerup=grip.onpointercancel=grip.onlostpointercapture=end;
- };
 }
 
+function turn(dir){if(beginFlip(dir))finishFlip()}
+$('previous').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
+let startPage,ignoreUntil=0;
+const paperHost=$('poster');
+paperHost.onpointerdown=e=>{if(e.isPrimary&&!flip)startPage=[e.clientX,e.clientY,e.pointerId]};
+paperHost.onpointercancel=()=>startPage=null;
+window.addEventListener('pointerup',e=>{
+ if(!startPage||startPage[2]!==e.pointerId)return;
+ const dx=e.clientX-startPage[0],dy=e.clientY-startPage[1];startPage=null;
+ if(Math.abs(dy)>32&&Math.abs(dy)>Math.abs(dx)){ignoreUntil=performance.now()+350;turn(dy>0?1:-1)}
+},true);
+paperHost.addEventListener('click',e=>{
+ if(flip||performance.now()<ignoreUntil){e.stopPropagation();return}
+ if(!e.target.closest('button'))turn(back?-1:1)
+},true);
 function openDay(d){
  if(flip)return;
  selected=d;
@@ -455,7 +367,7 @@ full.onclick=async()=>{
  document.body.classList.toggle('focus');fullChange();
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){document.body.classList.remove('focus');fullChange()}});
-theme(0);showPage();navState();warm();
+theme(0);showPage();navState();
 
 
 
@@ -469,14 +381,14 @@ theme(0);showPage();navState();warm();
    stage.setAttribute('aria-expanded',String(open));
    toggle.textContent=open?'合上礼盒':'打开礼盒';
  }
- function turn(){
+ function toggleLid(){
    if(stage.getAttribute('aria-busy')==='true')return;
    if(stage.classList.contains('unboxed')){show(false);return}
    const ticket=++serial;
    stage.setAttribute('aria-busy','true');
    toggle.textContent='准备中…';
    Promise.all(pictures.map(img=>{
-     img.fetchPriority='high';
+     if(img.dataset.file){img.src=asset(img.dataset.file);delete img.dataset.file}img.fetchPriority='high';
      if(img.complete&&!img.naturalWidth)img.src=img.getAttribute('src');
      return img.decode();
    })).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -486,9 +398,9 @@ theme(0);showPage();navState();warm();
      if(ticket===serial){stage.removeAttribute('aria-busy');toggle.textContent='重新加载'}
    });
  }
- $('unwrap').onclick=()=>{modal.showModal();show(false);turn()};
- toggle.onclick=turn;
- stage.onclick=e=>{if(!e.target.closest('.picks')&&!stage.classList.contains('unboxed'))turn()};
+ $('unwrap').onclick=()=>{modal.showModal();show(false);toggleLid()};
+ toggle.onclick=toggleLid;
+ stage.onclick=e=>{if(!e.target.closest('.picks')&&!stage.classList.contains('unboxed'))toggleLid()};
 
  $('giftclose').onclick=()=>modal.close();
  modal.onclose=()=>{serial++;stage.removeAttribute('aria-busy');show(false)};
@@ -505,12 +417,12 @@ theme(0);showPage();navState();warm();
  function display(){
    const paper=kind==='paper',count=paper?4:2;
    $('itemname').textContent=paper?'四时贴纸':(index?'七月 · 小暑':'十一月 · 立冬');
-   $('itemnum').textContent=(paper?titles[index]+'　':'冰箱贴　')+(index+1)+' / '+count;
+   $('itemnum').textContent=(paper?titles[index]+'　':'透明亚克力冰箱贴　')+(index+1)+' / '+count;
    const tile=document.createElement('button');
    tile.className=paper?'sheetView':'magView mag'+index;
    tile.setAttribute('aria-label',paper?'轻点或上拖揭起图案，左右拖动旋转':'点击切换冰箱贴');
    const pic=new Image();pic.alt=paper?titles[index]:$('itemname').textContent;
-   pic.src=asset((paper?sheets[index]:'magnets')+'.webp');
+   pic.src=asset((paper?sheets[index]:'clear'+index)+'.webp');
    tile.append(pic);pic.draggable=false;tile.onclick=e=>{if(!paper||!peel)return move(1);peel.tap(e)};
    const focused=lift.contains(document.activeElement);
    face.replaceChildren(tile);build();if(paper)peel=stickerBoard(tile,pic,index,reverse,move);if(focused)tile.focus({preventScroll:true});
@@ -528,10 +440,10 @@ theme(0);showPage();navState();warm();
  window.pickup=function(i){
    if(viewer.open||flip)return;
    origin=document.querySelectorAll('.picks button')[i];if(!origin.offsetWidth)origin=$('giftread');
-   kind=i===0?'book':i<=2?'paper':'mag';index=i===2?2:i===4?1:0;
+   kind=(i===0||i===5)?'book':i<=2?'paper':'mag';index=i===2?2:i===4?1:0;
    viewer.dataset.kind=kind;
-   if(!i){
-     $('itemname').textContent='嬷嬷神序历';
+   if(i===0||i===5){
+     editionSize=i?'8in':'A4';verso=false;$('itemname').textContent=(editionSize==='8in'?'8寸':editionSize)+' · 嬷嬷神序历';
      back=false;onCover=true;showPage();
      face.replaceChildren(book);build();lift.after(actions);
    }else display();
@@ -551,7 +463,7 @@ theme(0);showPage();navState();warm();
  };
  $('putback').onclick=put;
  $('older').onclick=()=>move(-1);$('newer').onclick=()=>move(1);
- $('tofront').onclick=()=>{reset();if(!onCover&&beginFlip(-1,-1))finishFlip(true)};
+ $('tofront').onclick=()=>{reset();if((!onCover||verso)&&beginFlip(-1,-1))finishFlip(true)};
  $('toback').onclick=()=>{reset();if(!back&&beginFlip(1,12))finishFlip(true)};
  const rotor=$('spin'),face=$('face'),reverse=$('reverse'),sides=$('sides');
  let yaw=0,pitch=0,drag=null,suppress=false;
@@ -564,17 +476,18 @@ theme(0);showPage();navState();warm();
    peel?.destroy();peel=null;drag=null;suppress=false;
    $("gesture").textContent=kind==="paper"?"轻点或上拖揭起 · 左右拖动旋转":"拖动旋转 360°";
    yaw=pitch=0;draw();reverse.replaceChildren();sides.replaceChildren();
-   const mag=kind==='mag',sheet=kind==='paper',depth=mag?9:sheet?2:12;
+   const mag=kind==='mag',sheet=kind==='paper',depth=mag?21:sheet?2:12;
    rotor.style.setProperty('--depth',depth+'px');
    viewer.dataset.variant=index;
    if(mag){
-     rotor.style.setProperty('--cut','url("'+asset('magnets.webp')+'")');
+     yaw=-18;pitch=7;draw();
+     rotor.style.setProperty('--cut','url("'+asset('clear'+index+'.webp')+'")');
      const plate=make('div','metal',reverse);
      make('i','disc',plate);if(index)make('i','disc second',plate);
    }else if(sheet){
      reverse.classList.remove('blank');
    }else{
-     const backImage=new Image();backImage.src=asset('back.webp');backImage.alt='';reverse.append(backImage);
+     const backImage=new Image();backImage.src=other(-1);backImage.alt='';reverse.append(backImage);
      reverse.append(book.querySelector('.rings').cloneNode(true));
    }
    if(mag){
@@ -596,6 +509,7 @@ theme(0);showPage();navState();warm();
  lift.addEventListener('pointermove',e=>{
    if(!drag||drag.id!==e.pointerId||(e.type==='lostpointercapture'&&e.target!==lift))return;
    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(kind==="book"&&!drag.moved&&Math.abs(dy)>Math.abs(dx))return;
    if(!drag.moved&&Math.hypot(dx,dy)<5)return;
    if(!drag.moved){drag.moved=true;lift.setPointerCapture(e.pointerId);lift.classList.add('rotating')}
    if(peel&&peel.pull(dx,dy))return;
@@ -624,28 +538,7 @@ function stickerBoard(tile,pic,variant,reverse,move){
    const p=new Path2D(path||'');if(!path)p.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);
    cuts.push({x,y,w,h,p});
  }
- function round(x,y,w,h,r=10){
-   cut(x,y,w,h,'M'+(x+r)+' '+y+' h'+(w-2*r)+'q'+r+' 0 '+r+' '+r+'v'+(h-2*r)+'q0 '+r+' -'+r+' '+r+'h-'+(w-2*r)+'q-'+r+' 0 -'+r+' -'+r+'v-'+(h-2*r)+'q0 -'+r+' '+r+' -'+r+'Z')
- }
- if(variant<2){
-   cut(51,155,172,199,'M102 352 Q78 342 94 309 L86 273 94 237 Q65 243 64 212 Q46 205 57 187 Q47 160 72 160 L88 189 101 194 Q89 148 139 158 Q186 146 177 193 L192 184 Q195 152 214 161 L221 195 211 214 Q205 241 170 235 L190 269 188 304 Q213 352 166 353Z');
-   cut(241,101,113,139,'M242 236 L245 156 Q235 139 254 123 L256 104 268 102 272 124 Q294 93 318 122 L323 102 334 102 337 123 350 139 346 155 353 233 Q296 242 242 236Z');
-   cut(57,361,186,101,'M58 417 Q67 397 95 401 L90 378 100 361 126 375 162 371 196 360 210 389 202 400 Q254 393 231 429 Q239 459 199 456 L85 461 Q57 463 58 417Z');
-   cut(257,251,101,64,'M260 301 Q247 257 279 252 L306 256 Q321 246 337 261 L358 262 343 314 317 314 316 303 Q293 327 281 302Z');
-   for(let i=0;i<4;i++)round(45+i*45,96-i,45,49,13);
-   for(let i=0;i<3;i++){cut(215,250+i*45,31,40);cut(46+(i===1?9:0),243+[0,38,99][i],31,31)}
-   for(let i=0;i<2;i++){round(305,328+i*53,53,54);round(255,322+i*67,44,63)}
- }else{
-   cut(176,332,184,134,'M177 387 Q180 336 226 350 Q260 315 297 349 Q346 337 360 396 L345 425 351 463 296 465 288 435 282 464 247 465 240 434 232 466 189 467 189 424Z');
-   cut(50,257,88,139,'M79 260 Q131 248 121 296 L135 334 126 346 Q150 392 107 394 Q75 392 76 365 L52 327 68 301Z');
-   cut(220,146,138,105,'M221 189 L237 179 232 162 256 161 274 146 313 149 Q356 138 358 178 L337 190 339 214 320 227 328 249 248 250 242 229 227 213Z');
-   cut(145,242,105,97,'M147 269 Q171 240 200 243 Q245 244 249 280 L244 326 206 339 151 331Z');
-   cut(223,91,121,58,'M223 117 L242 113 231 93 283 102 327 91 317 109 343 120 333 148 281 137 226 149Z');
-   round(93,109,119,83,22);round(267,255,76,74,25);
-   for(let i=0;i<2;i++)round(42,111+71*i,42,61,18);
-   for(let i=0;i<3;i++)cut(94+i*44,196,38,37);
-   cut(52,405,132,66,'M51 467 L55 418 74 407 115 427 166 405 185 443 182 470 164 468 157 453 122 461 86 454 61 471Z');
- }
+ for(const row of contours[variant])cut(...row);
  const plane=()=>{const el=document.createElement('canvas');el.width=Math.round(W*scale);el.height=Math.round(H*scale);return el};
  const front=plane(),backing=plane(),base=plane(),liner=plane(),ctx=front.getContext('2d'),logo=new Image();
  tile.append(front);reverse.append(backing);
@@ -685,7 +578,7 @@ function stickerBoard(tile,pic,variant,reverse,move){
      ctx.save();pose();
      ctx.shadowColor='rgba(55,22,63,.45)';ctx.shadowOffsetY=(2+9*t)*scale;ctx.shadowOffsetX=3*t*scale;ctx.shadowBlur=(3+6*t)*scale;
      ctx.fillStyle='#fffdfa';ctx.fill(p);ctx.shadowColor='transparent';
-     ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#fffaf1';ctx.stroke(p);
+     ctx.lineWidth=1.4;ctx.lineJoin='round';ctx.strokeStyle='#fffaf1';ctx.stroke(p);
      ctx.clip(p);surface(base);
      let grad=ctx.createLinearGradient(0,fold-15,0,fold+26);
      grad.addColorStop(0,'#ffffff00');grad.addColorStop(.36,'rgba(65,29,66,'+.32*bend+')');grad.addColorStop(.6,'rgba(255,255,255,'+.56*bend+')');grad.addColorStop(1,'#ffffff00');ctx.fillStyle=grad;ctx.fill(p);ctx.restore()
@@ -714,11 +607,11 @@ function stickerBoard(tile,pic,variant,reverse,move){
  function point(e){
    const r=tile.getBoundingClientRect();scaleX=W/r.width;scaleY=H/r.height;
    const x=(e.clientX-r.left)*scaleX-W/2,y=(e.clientY-r.top)*scaleY-H/2;
-   return [198.5+x+y*.024,254+y-x*.024]
+   const c=Math.cos(.024),s=Math.sin(.024);return [198.5+x*c+y*s,254+y*c-x*s]
  }
  function locate(e){
    if(!ready)return;
-   const [x,y]=point(e);ctx.save();ctx.resetTransform();const c=cuts.find(c=>ctx.isPointInPath(c.p,x,y));ctx.restore();return c
+   const [x,y]=point(e);ctx.save();ctx.resetTransform();ctx.lineWidth=Math.min(4,Math.max(2,2*scaleX));ctx.lineJoin='round';const c=cuts.find(c=>ctx.isPointInPath(c.p,x,y))||cuts.find(c=>ctx.isPointInStroke(c.p,x,y));ctx.restore();return c
  }
  function select(c){
    cancelAnimationFrame(raf);active=c;progress=0;dx=c.x>205?-14:13;dy=c.y<118?17:-18
@@ -728,7 +621,10 @@ function stickerBoard(tile,pic,variant,reverse,move){
      mode='';hit=flat?locate(e):null;
      if(flat&&active&&progress===1){
        const [x,y]=point(e),a=active;
-       if(x>a.x+dx-6&&x<a.x+dx+a.w+6&&y>a.y+dy-6&&y<a.y+dy+a.h+6){mode='carry';anchor=[dx,dy]}
+       const cx=a.x+a.w/2,cy=a.y+a.h/2,X=(x-dx-cx)/1.055,Y=(y-dy-cy)/1.055;
+       const matrix=new DOMMatrix().translate(cx,cy).rotate(.083*180/Math.PI),pt=matrix.transformPoint({x:X,y:Y});
+       ctx.save();ctx.resetTransform();const inside=ctx.isPointInPath(a.p,pt.x,pt.y);ctx.restore();
+       if(inside){mode='carry';anchor=[dx,dy]}
      }
    },
    pull(x,y){
@@ -743,7 +639,7 @@ function stickerBoard(tile,pic,variant,reverse,move){
    end(){if(mode==='peel')animate(progress>.16?1:0);mode=''},
    tap(e){
      if(active){animate(0);return}
-     const c=e.detail?locate(e):cuts[0];if(c){select(c);animate(1)}else move(1)
+     const c=e.detail?locate(e):cuts[0];if(c){select(c);animate(1)}
    },
    destroy(){gone=true;cancelAnimationFrame(raf);btn.hidden=true;pic.onload=null;logo.onload=null},
    clear
